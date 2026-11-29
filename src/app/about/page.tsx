@@ -18,7 +18,7 @@ export default function AboutPage() {
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <p className="eyebrow">دربارهٔ ۵۰۰ مایل</p>
-            <h1 className="mt-3 font-display text-3xl font-extrabold text-forest sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow sm:text-4xl">
               راهنمای سفر، به اندازهٔ یک آخر هفته
             </h1>
             <p className="mt-4 max-w-2xl text-[0.92rem] leading-9 text-ink/75">
@@ -34,10 +34,10 @@ export default function AboutPage() {
 
           <div className="card p-5">
             <div className="flex items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest text-paper">
+              <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/10 text-mint">
                 <Compass size={17} aria-hidden="true" />
               </span>
-              <p className="font-display text-sm font-bold text-forest">اصل کار ما</p>
+              <p className="font-display text-sm font-bold text-mint">اصل کار ما</p>
             </div>
             <ul className="mt-4 space-y-3 text-[0.78rem] leading-7 text-ink/75">
               <li>• کمتر نشان بده، دقیق‌تر نشان بده.</li>
@@ -61,7 +61,7 @@ export default function AboutPage() {
               <span className="num font-display text-xl font-extrabold text-clay-ink/80">
                 {["۰۱", "۰۲", "۰۳", "۰۴"][index] ?? index + 1}
               </span>
-              <h2 className="mt-2 font-display text-[0.95rem] font-bold text-forest">
+              <h2 className="mt-2 font-display text-[0.95rem] font-bold text-mint">
                 {item.title}
               </h2>
               <p className="mt-2 text-[0.78rem] leading-7 text-ink/75">{item.body}</p>
@@ -75,7 +75,7 @@ export default function AboutPage() {
           <div className="card p-6 lg:col-span-2">
             <div className="flex items-center gap-2">
               <Database size={17} className="text-moss" aria-hidden="true" />
-              <h2 className="font-display text-base font-bold text-forest">داده‌ها و محدودیت‌ها</h2>
+              <h2 className="font-display text-base font-bold text-mint">داده‌ها و محدودیت‌ها</h2>
             </div>
             <div className="mt-4 space-y-3 text-[0.8rem] leading-8 text-ink/75">
               <p>
@@ -99,7 +99,7 @@ export default function AboutPage() {
           <div className="card p-6">
             <div className="flex items-center gap-2">
               <HeartHandshake size={17} className="text-clay" aria-hidden="true" />
-              <h2 className="font-display text-base font-bold text-forest">همکاری</h2>
+              <h2 className="font-display text-base font-bold text-mint">همکاری</h2>
             </div>
             <p className="mt-3 text-[0.78rem] leading-7 text-ink/75">
               اگر در گیلان زندگی می‌کنی، رستوران یا اقامتگاه می‌شناسی، یا جایی از
@@ -117,11 +117,11 @@ export default function AboutPage() {
       </section>
 
       <section className="wrap mt-16">
-        <div className="rounded-[2rem] border border-line bg-paper p-6 sm:p-9">
+        <div className="glass-strong rounded-[2rem] p-6 sm:p-9">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Sparkles size={18} className="text-clay" aria-hidden="true" />
-              <h2 className="font-display text-lg font-extrabold text-forest">قدم بعدی</h2>
+              <h2 className="font-display text-lg font-extrabold text-mint">قدم بعدی</h2>
             </div>
             <span className="chip">نسخهٔ ۰.۱</span>
           </div>
@@ -131,8 +131,8 @@ export default function AboutPage() {
               { title: "مسیر زنده", text: "اتصال به مسیریابی واقعی و هشدار ترافیک/بسته‌شدن جاده." },
               { title: "ذخیره و اشتراک", text: "حساب کاربری، ذخیرهٔ برنامه و همکاری با همسفران." },
             ].map((item) => (
-              <div key={item.title} className="rounded-2xl bg-cream/60 p-4">
-                <p className="font-display text-[0.82rem] font-bold text-forest">{item.title}</p>
+              <div key={item.title} className="rounded-2xl bg-white/[0.05] p-4">
+                <p className="font-display text-[0.82rem] font-bold text-mint">{item.title}</p>
                 <p className="mt-1 text-[0.72rem] leading-6 text-ink/75">{item.text}</p>
               </div>
             ))}

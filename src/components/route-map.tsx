@@ -43,15 +43,15 @@ export function RouteMap() {
         >
           <defs>
             <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c3d8d3" />
-              <stop offset="100%" stopColor="#9dbcb4" />
+              <stop offset="0%" stopColor="#123340" />
+              <stop offset="100%" stopColor="#081820" />
             </linearGradient>
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M40 0 L0 0 0 40" fill="none" stroke="#3d6a52" strokeWidth="0.4" opacity="0.13" />
+              <path d="M40 0 L0 0 0 40" fill="none" stroke="#9cc9cf" strokeWidth="0.4" opacity="0.12" />
             </pattern>
           </defs>
 
-          <rect width="900" height="520" fill="#e9eee1" />
+          <rect width="900" height="520" fill="#06141c" />
           <rect width="900" height="520" fill="url(#grid)" />
 
           <path
@@ -61,7 +61,7 @@ export function RouteMap() {
           <text
             x="500"
             y="105"
-            fill="#4d7a7b"
+            fill="#9cc9cf"
             fontSize="16"
             opacity="0.75"
             style={{ fontFamily: "var(--font-body)" }}
@@ -74,9 +74,9 @@ export function RouteMap() {
               key={y}
               d={`M40,${y} q25,-6 50,0 t50,0 t50,0 t50,0 t50,0`}
               fill="none"
-              stroke="#ffffff"
+              stroke="#9cc9cf"
               strokeWidth="1.2"
-              opacity="0.3"
+              opacity="0.16"
             />
           ))}
 
@@ -113,15 +113,15 @@ export function RouteMap() {
               key={c.name}
               className={c.minor ? "hidden md:block" : undefined}
             >
-              <circle cx={c.x} cy={c.y} r="4" fill="#143a2b" />
-              <circle cx={c.x} cy={c.y} r="8" fill="#143a2b" opacity="0.12" />
+              <circle cx={c.x} cy={c.y} r="4" fill="#f1ede3" />
+              <circle cx={c.x} cy={c.y} r="8" fill="#f1ede3" opacity="0.16" />
               <text
                 x={c.x + (c.dx ?? 0)}
                 y={c.y + (c.dy ?? 0)}
                 textAnchor={c.anchor ?? "middle"}
                 fontSize="13.5"
-                fill="#243b2f"
-                stroke="#eef3e9"
+                fill="#f1ede3"
+                stroke="#06141c"
                 strokeWidth="3.5"
                 paintOrder="stroke"
                 strokeLinejoin="round"
@@ -136,15 +136,15 @@ export function RouteMap() {
           <polyline points={points} fill="none" stroke="none" />
 
           <g transform="translate(712 448)" opacity="0.7">
-            <circle r="26" fill="#fcf8ef" opacity="0.8" />
-            <path d="M0,-16 L6,8 L0,3 L-6,8 Z" fill="#2f6047" />
-            <text y="22" textAnchor="middle" fontSize="10" fill="#2f6047" style={{ fontFamily: "var(--font-body)" }}>
+            <circle r="26" fill="#0b1d26" opacity="0.8" />
+            <path d="M0,-16 L6,8 L0,3 L-6,8 Z" fill="#d8ede1" />
+            <text y="22" textAnchor="middle" fontSize="10" fill="#d8ede1" style={{ fontFamily: "var(--font-body)" }}>
               شمال
             </text>
           </g>
         </svg>
 
-        <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-paper/85 px-3 py-1.5 text-[0.62rem] text-ink/75 backdrop-blur">
+        <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[0.62rem] text-ink/55 backdrop-blur-xl">
           <RouteIcon size={12} aria-hidden="true" />
           نقشهٔ شماتیک — مقیاس ندارد
         </div>
@@ -161,14 +161,14 @@ export function RouteMap() {
               className={cn(
                 "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-right transition",
                 selected.slug === r.slug
-                  ? "border-forest bg-forest text-paper"
-                  : "border-line bg-paper text-ink/75 hover:border-line-strong",
+                  ? "border-white/30 bg-white/15 text-ink"
+                  : "border-white/12 bg-white/[0.04] text-ink/60 hover:border-white/25",
               )}
             >
               <span className="flex items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: selected.slug === r.slug ? "#f4eee1" : r.color }}
+                  style={{ background: selected.slug === r.slug ? "#f1ede3" : r.color }}
                 />
                 <span className="text-[0.78rem] font-semibold">{r.name}</span>
               </span>

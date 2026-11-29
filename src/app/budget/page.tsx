@@ -19,7 +19,7 @@ export default function BudgetPage() {
       <section className="wrap pt-10">
         <div className="max-w-2xl">
           <p className="eyebrow">شفاف و قابل تغییر</p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-forest sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow sm:text-4xl">
             سفر چقدر خرج دارد؟
           </h1>
           <p className="mt-4 text-[0.92rem] leading-9 text-ink/75">
@@ -60,13 +60,13 @@ export default function BudgetPage() {
           ].map((item) => (
             <div key={item.title} className="card p-5">
               <item.icon size={18} className="text-moss" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-sm font-bold text-forest">{item.title}</h2>
+              <h2 className="mt-3 font-display text-sm font-bold text-mint">{item.title}</h2>
               <p className="mt-1.5 text-[0.72rem] leading-6 text-ink/75">{item.text}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-paper/40 p-5 text-[0.75rem] leading-7 text-ink/75">
+        <div className="mt-6 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-[0.75rem] leading-7 text-ink/75">
           <p className="font-semibold text-ink/75">این اعداد چطور به‌دست آمده‌اند؟</p>
           <p className="mt-1">
             قیمت‌ها بر اساس پرس‌وجوی میدانی و بررسی اقامتگاه‌ها در {site.updatedAt}{" "}
@@ -78,9 +78,9 @@ export default function BudgetPage() {
       </section>
 
       <section className="wrap mt-14">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-mist/70 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 glass-strong rounded-[2rem] p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
-            <h2 className="font-display text-xl font-extrabold text-forest">
+            <h2 className="font-display text-xl font-extrabold text-mint">
               می‌خواهی همین عددها در برنامهٔ سفرت بیاید؟
             </h2>
             <p className="mt-1.5 text-[0.8rem] text-ink/75">

@@ -12,3 +12,6 @@ npm-debug.log*
 coverage/
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Raw source footage (compressed web version lives in public/videos)
+500MilesVideos/

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { CinematicBackground } from "@/components/cinematic-background";
 import { site } from "@/content/site";
 
 const vazirmatn = localFont({
@@ -66,8 +67,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4eee1",
-  colorScheme: "light",
+  themeColor: "#050d12",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -93,14 +94,17 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${estedad.variable}`}>
       <body className="min-h-dvh antialiased">
+        <CinematicBackground />
         <a
           href="#main"
-          className="sr-only rounded-full bg-forest px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[100]"
+          className="sr-only rounded-full bg-white px-4 py-2 text-night focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[100]"
         >
           پرش به محتوا
         </a>
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="relative z-10 pt-24">
+          {children}
+        </main>
         <SiteFooter />
         <script
           type="application/ld+json"

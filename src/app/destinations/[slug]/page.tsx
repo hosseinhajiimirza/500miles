@@ -60,7 +60,7 @@ const kindLabel: Record<PoiKind, string> = {
 };
 
 const kindTone: Record<PoiKind, string> = {
-  nature: "bg-moss/10 text-forest",
+  nature: "bg-moss/10 text-mint",
   historic: "bg-saffron/20 text-clay-ink",
   culture: "bg-water/10 text-water",
   food: "bg-clay/10 text-clay-ink",
@@ -128,7 +128,7 @@ export default async function DestinationPage({
           <div className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
             <p className="text-[0.72rem] font-medium text-saffron">{d.kicker} · {d.province}</p>
-            <h1 className="mt-1 font-display text-4xl font-extrabold text-paper sm:text-5xl">
+            <h1 className="mt-1 font-display text-4xl font-extrabold text-paper text-glow sm:text-5xl">
               {d.name}
             </h1>
             <p className="mt-3 max-w-xl text-[0.9rem] leading-8 text-paper/80">
@@ -138,7 +138,7 @@ export default async function DestinationPage({
               {d.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-paper/25 bg-paper/10 px-2.5 py-1 text-[0.65rem] text-paper/85 backdrop-blur"
+                  className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[0.65rem] text-ink/85 backdrop-blur-xl"
                 >
                   {tag}
                 </span>
@@ -172,10 +172,10 @@ export default async function DestinationPage({
               value: formatToman(daily),
             },
           ].map((stat) => (
-            <div key={stat.label} className="card p-4">
+            <div key={stat.label} className="glass-strong rounded-2xl p-4">
               <stat.icon size={16} className="text-moss" aria-hidden="true" />
               <p className="mt-2 text-[0.65rem] text-ink/75">{stat.label}</p>
-              <p className="mt-0.5 text-[0.8rem] font-bold text-forest num">{stat.value}</p>
+              <p className="mt-0.5 text-[0.8rem] font-bold text-mint num">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -194,10 +194,10 @@ export default async function DestinationPage({
 
           <aside className="card h-fit p-5">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest text-paper">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/10 text-mint">
                 <Sparkles size={15} aria-hidden="true" />
               </span>
-              <h2 className="font-display text-sm font-bold text-forest">در یک نگاه</h2>
+              <h2 className="font-display text-sm font-bold text-mint">در یک نگاه</h2>
             </div>
             <dl className="mt-4 space-y-3 text-[0.78rem]">
               <div className="flex items-start justify-between gap-3">
@@ -226,7 +226,7 @@ export default async function DestinationPage({
                 </dd>
               </div>
             </dl>
-            <div className="mt-5 rounded-xl bg-cream/80 p-3 text-[0.7rem] leading-6 text-ink/75">
+            <div className="mt-5 rounded-xl bg-white/[0.06] p-3 text-[0.7rem] leading-6 text-ink/75">
               {d.reason}
             </div>
             <Link href="#planner" className="btn-primary mt-4 w-full !py-2.5 text-[0.78rem]">
@@ -258,7 +258,7 @@ export default async function DestinationPage({
                     </span>
                   )}
                 </div>
-                <h3 className="mt-3 font-display text-lg font-bold text-forest">{p.name}</h3>
+                <h3 className="mt-3 font-display text-lg font-bold text-mint">{p.name}</h3>
                 <p className="mt-1 text-[0.78rem] text-clay-ink">{p.summary}</p>
                 <p className="mt-2 text-[0.8rem] leading-7 text-ink/75">{p.body}</p>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 pt-3 text-[0.7rem] text-ink/75">
@@ -275,7 +275,7 @@ export default async function DestinationPage({
                     {p.familyFriendly ? "مناسب خانواده" : "سخت برای کودک"}
                   </div>
                   {p.indoor && (
-                    <span className="rounded-full bg-cream px-2 py-0.5 text-[0.62rem]">
+                    <span className="rounded-full bg-white/5 px-2 py-0.5 text-[0.62rem]">
                       سرپوشیده
                     </span>
                   )}
@@ -298,8 +298,8 @@ export default async function DestinationPage({
                 <li key={food.dish} className="flex flex-col gap-1.5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-[0.9rem] font-bold text-forest">{food.dish}</p>
-                      <span className="rounded-full bg-cream px-2 py-0.5 text-[0.6rem] text-ink/75">
+                      <p className="font-display text-[0.9rem] font-bold text-mint">{food.dish}</p>
+                      <span className="rounded-full bg-white/5 px-2 py-0.5 text-[0.6rem] text-ink/75">
                         {food.priceBand}
                       </span>
                       {food.familyFriendly && (
@@ -320,11 +320,11 @@ export default async function DestinationPage({
             </p>
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <MonthChart months={d.months} destinationName={d.name} />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="card p-5">
-                <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-forest">
+                <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-mint">
                   <Users size={15} aria-hidden="true" /> با خانواده
                 </h3>
                 <ul className="mt-3 space-y-2.5">
@@ -337,7 +337,7 @@ export default async function DestinationPage({
                 </ul>
               </div>
               <div className="card p-5">
-                <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-forest">
+                <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-mint">
                   <Info size={15} aria-hidden="true" /> نکته‌های سفر
                 </h3>
                 <ul className="mt-3 space-y-3">
@@ -355,10 +355,10 @@ export default async function DestinationPage({
       </section>
 
       <section className="wrap mt-16 scroll-mt-24" id="planner">
-        <div className="grid items-start gap-6 rounded-[2rem] bg-mist/60 p-5 sm:p-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="glass-strong grid items-start gap-6 rounded-[2rem] p-5 sm:p-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <p className="eyebrow">برنامهٔ آماده</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-forest sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-mint sm:text-3xl">
               {d.name} را ساعت‌به‌ساعت بچین
             </h2>
             <p className="mt-3 max-w-md text-[0.85rem] leading-8 text-ink/75">
@@ -391,7 +391,7 @@ export default async function DestinationPage({
                   <Scene variant={near.scene} decorative />
                 </div>
                 <div>
-                  <p className="font-display text-sm font-bold text-forest">{near.name}</p>
+                  <p className="font-display text-sm font-bold text-mint">{near.name}</p>
                   <p className="mt-1 text-[0.68rem] text-ink/75">
                     {faNum(near.drive.km)} کیلومتر · {formatDuration(near.drive.minutes)}
                   </p>
