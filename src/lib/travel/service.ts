@@ -126,6 +126,13 @@ export class TravelService {
       ) {
         throw error;
       }
+      console.warn(
+        "[travel:guard] classification failed; failing open",
+        JSON.stringify({
+          code: isAppError(error) ? error.code : "unknown",
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      );
       return { scope: "travel" };
     }
   }
@@ -136,8 +143,11 @@ export class TravelService {
     prompt: string;
     signal?: AbortSignal;
     emit: Emit;
+    requestId?: string;
   }): Promise<void> {
     const { userId, prompt, signal, emit } = options;
+    const requestId = options.requestId ?? "";
+    const startedAt = Date.now();
 
     let conversation: TravelConversation | null = null;
     if (options.sessionId) {
@@ -147,6 +157,15 @@ export class TravelService {
     conversation ??= this.store.createConversation(userId, titleFromPrompt(prompt));
 
     const conversationId = conversation.id;
+    console.info(
+      "[travel:start]",
+      JSON.stringify({
+        requestId,
+        conversationId,
+        model: this.deps.model.model,
+        hasWebSearch: this.config.tavilyApiKey !== null,
+      }),
+    );
     safeEmit(emit, {
       type: "meta",
       sessionId: conversationId,
@@ -190,6 +209,15 @@ export class TravelService {
 
       const guard = await this.classify(prompt, signal);
       if (guard.scope !== "travel") {
+        console.info(
+          "[travel:guard]",
+          JSON.stringify({
+            requestId,
+            conversationId,
+            scope: guard.scope,
+            reason: guard.reason ?? null,
+          }),
+        );
         const refusal = guard.scope === "jailbreak" ? JAILBREAK_FA : OFF_TOPIC_FA;
         safeEmit(emit, { type: "guard", message: refusal, at: Date.now() });
         onDelta(refusal);
@@ -251,6 +279,17 @@ export class TravelService {
           safeEmit(emit, { type: "status", status: "searching", at: Date.now() });
 
           const outcome = await this.deps.tools.run(call.name, call.arguments, signal);
+          if (!outcome.ok) {
+            console.warn(
+              "[travel:tool]",
+              JSON.stringify({
+                requestId,
+                conversationId,
+                tool: call.name,
+                error: outcome.summary.slice(0, 300),
+              }),
+            );
+          }
 
           safeEmit(emit, {
             type: "tool",
@@ -302,12 +341,33 @@ export class TravelService {
         status = "aborted";
       } else {
         status = "failed";
+        const details = isAppError(error) ? error.details : null;
+        const upstreamStatus =
+          typeof details === "object" &&
+          details !== null &&
+          "upstreamStatus" in details &&
+          typeof (details as Record<string, unknown>).upstreamStatus === "number"
+            ? ((details as Record<string, unknown>).upstreamStatus as number)
+            : undefined;
+        console.error(
+          "[travel:error]",
+          JSON.stringify({
+            requestId,
+            conversationId,
+            code: isAppError(error) ? error.code : "assistant_error",
+            status: isAppError(error) ? error.status : null,
+            message: error instanceof Error ? error.message : String(error),
+            details: details ?? null,
+          }),
+        );
         safeEmit(emit, {
           type: "error",
           code: isAppError(error) ? error.code : "assistant_error",
           message: isAppError(error)
             ? error.message
             : "تولید پاسخ ناموفق بود. دوباره تلاش کن.",
+          ...(requestId ? { requestId } : {}),
+          ...(upstreamStatus ? { upstreamStatus } : {}),
           at: Date.now(),
         });
         if (!text.trim()) {
@@ -352,6 +412,18 @@ export class TravelService {
         status: status === "failed" ? "error" : status,
         at: Date.now(),
       });
+
+      console.info(
+        "[travel:done]",
+        JSON.stringify({
+          requestId,
+          conversationId,
+          status,
+          textChars: text.length,
+          tools: trace.length,
+          ms: Date.now() - startedAt,
+        }),
+      );
     }
   }
 }

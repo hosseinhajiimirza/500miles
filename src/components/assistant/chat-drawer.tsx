@@ -118,6 +118,25 @@ function mergeTool(tools: ToolActivity[], event: ToolEventLike): ToolActivity[] 
   );
 }
 
+function friendlyError(code: string, fallback: string): string {
+  switch (code) {
+    case "assistant_auth_failed":
+      return "کلید مدل رد شد. مقدار OPENCODE_API_KEY را بررسی کن.";
+    case "assistant_unavailable":
+      return "مدل در دسترس نیست. TRAVEL_MODEL و TRAVEL_INFERENCE_URL (Console یا Go) را بررسی کن.";
+    case "assistant_timeout":
+      return "پاسخ مدل طول کشید. دوباره تلاش کن.";
+    case "upstream_error":
+      return "سرور مدل درخواست را رد کرد. تنظیمات مدل را بررسی کن و کد پیگیری را در لاگ سرور جست‌وجو کن.";
+    case "invalid_response":
+      return "پاسخ مدل قابل خواندن نبود. دوباره تلاش کن.";
+    case "rate_limited":
+      return "محدودیت نرخ مدل فعال شد؛ کمی بعد دوباره تلاش کن.";
+    default:
+      return fallback;
+  }
+}
+
 function messageTime(at: number): string {
   try {
     return new Intl.DateTimeFormat("fa-IR", {
@@ -155,6 +174,7 @@ export function ChatDrawer({
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+  const [errorRequestId, setErrorRequestId] = useState<string | null>(null);
 
   const activeIdRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
@@ -193,6 +213,7 @@ export function ChatDrawer({
       window.localStorage.setItem(STORAGE_KEY, sessionId);
       setLoadingHistory(true);
       setError(null);
+      setErrorRequestId(null);
       setActivity(null);
       try {
         await refreshHistory(sessionId);
@@ -383,8 +404,14 @@ export function ChatDrawer({
           break;
         case "error":
           setStatus("error");
-          setError(event.message);
+          setError(
+            `${friendlyError(event.code, event.message)}${
+              event.upstreamStatus ? ` (HTTP ${event.upstreamStatus})` : ""
+            }`,
+          );
+          setErrorRequestId(event.requestId ?? null);
           setActivity(null);
+          console.error("[travel]", event.code, event.requestId ?? "", event.message);
           setMessages((previous) =>
             previous.map((message) =>
               message.status === "streaming"
@@ -440,6 +467,7 @@ export function ChatDrawer({
       sendingRef.current = true;
       setSending(true);
       setError(null);
+      setErrorRequestId(null);
       setNotice(null);
       setInput("");
       setStatus("running");
@@ -475,11 +503,15 @@ export function ChatDrawer({
           } catch {
             body = null;
           }
-          const errorBody = body as { error?: { code?: string; message?: string } } | null;
+          const errorBody = body as {
+            error?: { code?: string; message?: string };
+            requestId?: string;
+          } | null;
           throw new ChatApiError(
             response.status,
             errorBody?.error?.code ?? "request_failed",
             errorBody?.error?.message ?? "ارسال پرسش ناموفق بود.",
+            errorBody?.requestId,
           );
         }
         if (!response.body) throw new Error("پاسخ سرور قابل خواندن نبود.");
@@ -521,7 +553,17 @@ export function ChatDrawer({
           ) {
             setNotice(caught.message);
           } else {
-            setError(caught instanceof Error ? caught.message : "ارسال پرسش ناموفق بود.");
+            const code = isChatApiError(caught) ? caught.code : "request_failed";
+            setError(
+              friendlyError(
+                code,
+                caught instanceof Error ? caught.message : "ارسال پرسش ناموفق بود.",
+              ),
+            );
+            setErrorRequestId(isChatApiError(caught) ? caught.requestId ?? null : null);
+            if (isChatApiError(caught)) {
+              console.error("[travel]", caught.code, caught.requestId ?? "", caught.message);
+            }
             setInput(prompt);
           }
           setStatus("error");
@@ -563,6 +605,7 @@ export function ChatDrawer({
     setMessages([]);
     setStatus("idle");
     setError(null);
+    setErrorRequestId(null);
     setNotice(null);
     setInput("");
     inputRef.current?.focus();
@@ -923,11 +966,24 @@ export function ChatDrawer({
                     )}
                   >
                     <CircleAlert size={14} className="mt-1 shrink-0" aria-hidden="true" />
-                    <span className="flex-1">{error ?? notice}</span>
+                    <span className="flex-1">
+                      {error ?? notice}
+                      {error && errorRequestId && (
+                        <span className="mt-1 block text-[0.62rem] leading-5 text-current/70">
+                          کد پیگیری:{" "}
+                          <span dir="ltr" className="font-mono">
+                            {errorRequestId}
+                          </span>
+                          {" — "}این کد را در لاگ سرور جست‌وجو کن
+                          ({"docker compose logs web"}).
+                        </span>
+                      )}
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
                         setError(null);
+                        setErrorRequestId(null);
                         setNotice(null);
                       }}
                       className="mt-0.5 rounded p-0.5 text-current/70 hover:text-current"

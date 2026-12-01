@@ -95,15 +95,26 @@ export const POST = withChatAccess(async (request, ctx) => {
           prompt: input.prompt,
           signal: controller.signal,
           emit,
+          requestId: ctx.requestId,
         });
       } catch (error) {
         if (!controller.signal.aborted) {
+          console.error(
+            "[travel:chat]",
+            JSON.stringify({
+              requestId: ctx.requestId,
+              code: isAppError(error) ? error.code : "assistant_error",
+              message: error instanceof Error ? error.message : String(error),
+              details: isAppError(error) ? error.details ?? null : null,
+            }),
+          );
           emit({
             type: "error",
             code: isAppError(error) ? error.code : "assistant_error",
             message: isAppError(error)
               ? error.message
               : "تولید پاسخ ناموفق بود. دوباره تلاش کن.",
+            requestId: ctx.requestId,
             at: Date.now(),
           });
           emit({ type: "done", messageId: "", status: "error", at: Date.now() });

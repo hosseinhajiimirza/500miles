@@ -10,12 +10,14 @@ import type { ApiErrorBody } from "./chat-types";
 export class ChatApiError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly requestId?: string;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, requestId?: string) {
     super(message);
     this.name = "ChatApiError";
     this.status = status;
     this.code = code;
+    this.requestId = requestId;
   }
 }
 
@@ -41,6 +43,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       response.status,
       body?.error?.code ?? "request_failed",
       body?.error?.message ?? "درخواست انجام نشد. دوباره تلاش کنید.",
+      body?.requestId,
     );
   }
 

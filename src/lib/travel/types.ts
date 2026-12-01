@@ -82,4 +82,11 @@ export type TravelEvent =
   | { type: "text-delta"; messageId: string; delta: string; at: number }
   | { type: "guard"; message: string; at: number }
   | { type: "done"; messageId: string; status: "completed" | "aborted" | "error"; at: number }
-  | { type: "error"; code: string; message: string; at: number };
+  | {
+      type: "error";
+      code: string;
+      message: string;
+      requestId?: string;
+      upstreamStatus?: number;
+      at: number;
+    };

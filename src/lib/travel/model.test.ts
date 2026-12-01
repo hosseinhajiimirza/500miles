@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { OpenAICompatibleModel } from "./model";
 import { isAppError } from "@/lib/opencode/errors";
 import { json, sse, startMockServer, type MockServer } from "@/lib/opencode/tests/helpers";
@@ -118,5 +118,30 @@ describe("OpenAICompatibleModel", () => {
     ).rejects.toSatisfy(
       (error: unknown) => isAppError(error) && error.code === "assistant_unavailable",
     );
+  });
+
+  it("explains rejected requests and logs redacted upstream details", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    server = await startMockServer((_request, response) =>
+      json(response, 400, {
+        error: { message: "model deepseek-x is not supported (key sk-secret123)" },
+      }),
+    );
+
+    await expect(
+      makeModel(server!.url).stream({ messages: [], tools: [] }),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        isAppError(error) &&
+        error.code === "upstream_error" &&
+        /TRAVEL_MODEL/.test(error.message) &&
+        /not supported/.test(JSON.stringify(error.details)),
+    );
+
+    const logged = spy.mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(logged).toContain("[travel:model]");
+    expect(logged).toContain("model deepseek-x is not supported");
+    expect(logged).not.toContain("sk-secret123");
+    spy.mockRestore();
   });
 });

@@ -165,7 +165,7 @@ cp .env.example .env    # کلید و رمز را بگذارید
 docker compose up -d --build
 ```
 
-دستیار سفر به سرور جداگانه‌ای نیاز ندارد. فایل اختیاری `compose.opencode.yaml` فقط برای «حالت عامل کدنویسی» است.
+دستیار سفر به سرور جداگانه‌ای نیاز ندارد. فایل اختیاری `compose.opencode.yaml` فقط برای «حالت عامل کدنویسی» است. لاگ‌ها: `docker compose logs -f web | grep '\[travel:'` — هر خطا یک «کد پیگیری» در UI دارد.
 
 ### API
 
