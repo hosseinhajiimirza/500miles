@@ -62,21 +62,20 @@ export function PlannerForm({
       onSubmit={submit}
       className={cn(
         "card relative overflow-hidden p-5 sm:p-6",
-        !compact && "bg-paper/95 backdrop-blur",
       )}
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest text-paper">
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/10 text-mint">
             <Sparkles size={16} aria-hidden="true" />
           </span>
           <div>
-            <p className="font-display text-sm font-bold text-forest">برنامه‌ساز سفر</p>
-            <p className="text-[0.7rem] text-ink/75">ساعت‌به‌ساعت، با هزینه</p>
+            <p className="font-display text-sm font-bold text-ink">برنامه‌ساز سفر</p>
+            <p className="text-[0.7rem] text-ink/55">ساعت‌به‌ساعت، با هزینه</p>
           </div>
         </div>
         {destination && (
-          <span className="hidden items-center gap-1 text-[0.72rem] text-ink/75 sm:flex">
+          <span className="hidden items-center gap-1 text-[0.72rem] text-ink/55 sm:flex">
             <MapPin size={13} aria-hidden="true" />
             {faNum(destination.drive.km)} کیلومتر · {formatDuration(destination.drive.minutes)}
           </span>
@@ -111,7 +110,7 @@ export function PlannerForm({
 
         <div>
           <span className="field-label">مدت سفر</span>
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line-strong bg-cream p-1.5">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/12 bg-white/[0.04] p-1.5">
             {dayOptions.map((option) => (
               <button
                 key={option.value}
@@ -121,7 +120,7 @@ export function PlannerForm({
                 className={cn(
                   "rounded-xl px-2 py-2 text-center transition",
                   days === option.value
-                    ? "bg-paper text-forest shadow-sm ring-1 ring-line-strong"
+                    ? "bg-white/15 text-ink shadow-sm ring-1 ring-white/15"
                     : "text-ink/75 hover:text-ink",
                 )}
               >
@@ -138,7 +137,7 @@ export function PlannerForm({
           <span className="field-label flex items-center gap-1">
             <Wallet size={13} aria-hidden="true" /> سطح بودجه
           </span>
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line-strong bg-cream p-1.5">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/12 bg-white/[0.04] p-1.5">
             {(Object.keys(TIERS) as BudgetTier[]).map((key) => (
               <button
                 key={key}
@@ -149,7 +148,7 @@ export function PlannerForm({
                 className={cn(
                   "rounded-xl px-2 py-2.5 text-[0.8rem] font-bold transition",
                   tier === key
-                    ? "bg-forest text-paper"
+                    ? "bg-white/15 text-ink"
                     : "text-ink/75 hover:text-ink",
                 )}
               >
@@ -163,7 +162,7 @@ export function PlannerForm({
           <span className="field-label flex items-center gap-1">
             <Users size={13} aria-hidden="true" /> همراهان
           </span>
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line-strong bg-cream p-1.5">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/12 bg-white/[0.04] p-1.5">
             {(Object.keys(PARTIES) as Party[]).map((key) => (
               <button
                 key={key}
@@ -173,7 +172,7 @@ export function PlannerForm({
                 className={cn(
                   "rounded-xl px-2 py-2.5 text-[0.8rem] font-bold transition",
                   party === key
-                    ? "bg-forest text-paper"
+                    ? "bg-white/15 text-ink"
                     : "text-ink/75 hover:text-ink",
                 )}
               >
@@ -196,8 +195,8 @@ export function PlannerForm({
             className={cn(
               "rounded-full border px-3 py-1.5 text-[0.72rem] font-medium transition",
               route === "auto"
-                ? "border-forest bg-forest text-paper"
-                : "border-line-strong bg-paper text-ink/75 hover:border-moss",
+                ? "border-white/30 bg-white/15 text-ink"
+                : "border-white/12 bg-white/[0.04] text-ink/65 hover:border-white/30",
             )}
           >
             پیشنهاد ما
@@ -211,8 +210,8 @@ export function PlannerForm({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-[0.72rem] font-medium transition",
                 route === r.slug
-                  ? "border-forest bg-forest text-paper"
-                  : "border-line-strong bg-paper text-ink/75 hover:border-moss",
+                  ? "border-white/30 bg-white/15 text-ink"
+                  : "border-white/12 bg-white/[0.04] text-ink/65 hover:border-white/30",
               )}
             >
               {r.name}
@@ -224,7 +223,7 @@ export function PlannerForm({
       <button
         type="submit"
         disabled={pending}
-        className="btn-clay mt-5 w-full"
+        className="glass-cta mt-5 w-full"
       >
         {pending ? "در حال ساخت برنامه…" : "برنامهٔ سفر من را بساز"}
         <ArrowLeft size={17} aria-hidden="true" />

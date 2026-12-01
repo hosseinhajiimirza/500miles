@@ -19,7 +19,7 @@ export default function RoutesPage() {
       <section className="wrap pt-10">
         <div className="max-w-2xl">
           <p className="eyebrow">سه راه، سه تجربه</p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-forest sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow sm:text-4xl">
             کدام مسیر به گیلان؟
           </h1>
           <p className="mt-4 text-[0.92rem] leading-9 text-ink/75">
@@ -45,10 +45,10 @@ export default function RoutesPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[42rem] text-right text-[0.8rem]">
               <thead>
-                <tr className="border-b border-line bg-cream/60">
+                <tr className="border-b border-line bg-white/[0.05]">
                   <th className="px-4 py-4 font-semibold text-ink/75">معیار</th>
                   {routes.map((r) => (
-                    <th key={r.slug} className="px-4 py-4 font-display text-[0.85rem] text-forest">
+                    <th key={r.slug} className="px-4 py-4 font-display text-[0.85rem] text-mint">
                       <span className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.color }} />
                         {r.name}
@@ -108,7 +108,7 @@ export default function RoutesPage() {
       <section className="wrap mt-16 space-y-6">
         {routes.map((route) => (
           <article key={route.slug} id={route.slug} className="card overflow-hidden scroll-mt-24">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/40 px-5 py-4 sm:px-6">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white/[0.03] px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3">
                 <span
                   className="grid h-10 w-10 place-items-center rounded-xl text-white"
@@ -118,7 +118,7 @@ export default function RoutesPage() {
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="font-display text-lg font-extrabold text-forest">{route.name}</h2>
+                    <h2 className="font-display text-lg font-extrabold text-mint">{route.name}</h2>
                     <span className="chip">{route.badge}</span>
                   </div>
                   <p className="mt-0.5 text-[0.7rem] text-ink/75">{route.bestFor}</p>
@@ -145,7 +145,7 @@ export default function RoutesPage() {
                   {route.legs.map((leg, index) => (
                     <li key={`${leg.from}-${leg.to}`} className="relative flex gap-3 pb-6 last:pb-0">
                       <div className="flex w-6 shrink-0 flex-col items-center">
-                        <span className="mt-1 h-2.5 w-2.5 rounded-full border-2 border-forest bg-paper" />
+                        <span className="mt-1 h-2.5 w-2.5 rounded-full border-2 border-white/40 bg-white/5" />
                         {index < route.legs.length - 1 && (
                           <span className="mt-1 w-px flex-1 bg-line-strong" aria-hidden="true" />
                         )}
@@ -158,7 +158,7 @@ export default function RoutesPage() {
                           {faNum(leg.km)} کیلومتر · {formatDuration(leg.minutes)}
                         </p>
                         {leg.stop && (
-                          <p className="mt-1.5 inline-block rounded-lg bg-cream px-2.5 py-1 text-[0.68rem] text-clay-ink">
+                          <p className="mt-1.5 inline-block rounded-lg bg-white/5 px-2.5 py-1 text-[0.68rem] text-clay-ink">
                             توقف پیشنهادی: {leg.stop}
                           </p>
                         )}
@@ -169,7 +169,7 @@ export default function RoutesPage() {
               </div>
 
               <div className="space-y-4">
-                <div className="rounded-2xl border border-line bg-cream/50 p-4">
+                <div className="rounded-2xl border border-line bg-white/[0.04] p-4">
                   <p className="text-[0.7rem] font-semibold text-ink/75">
                     ریسک آب‌وهوا
                   </p>
@@ -197,19 +197,19 @@ export default function RoutesPage() {
       </section>
 
       <section className="wrap mt-16">
-        <div className="rounded-[2rem] bg-forest p-6 text-paper sm:p-10">
+        <div className="glass-strong rounded-[2rem] p-6 text-ink sm:p-10">
           <h2 className="font-display text-2xl font-extrabold">اگر شک داری، آزادراه را بگیر</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-8 text-paper/65">
+          <p className="mt-3 max-w-2xl text-sm leading-8 text-ink/60">
             برای سفر دو روزه، آزادراه تهران–رشت مطمئن‌ترین انتخاب است: کوتاه‌تر،
             بدون پیچ‌های کوهستانی و کم‌ریسک‌تر در زمستان. جاده چالوس را برای سفر
             سه‌روزه و فصل‌های بهار و پاییز بگذار.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/plan?to=rasht&days=3&month=2&tier=mid&party=family" className="btn bg-paper text-forest hover:bg-cream">
+            <Link href="/plan?to=rasht&days=3&month=2&tier=mid&party=family" className="glass-cta">
               برنامهٔ سه‌روزهٔ رشت
               <ArrowLeft size={16} aria-hidden="true" />
             </Link>
-            <Link href="/destinations" className="btn border border-paper/25 text-paper hover:bg-paper/10">
+            <Link href="/destinations" className="btn-ghost">
               انتخاب مقصد
             </Link>
           </div>

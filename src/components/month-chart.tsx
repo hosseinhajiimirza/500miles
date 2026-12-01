@@ -6,11 +6,11 @@ import { monthName, cn, faNum } from "@/lib/format";
 import { ScorePill } from "./ui";
 
 function barTone(score: number, active: boolean) {
-  if (active) return "bg-forest";
-  if (score >= 9) return "bg-moss/80";
-  if (score >= 7) return "bg-moss/45";
-  if (score >= 5) return "bg-saffron/70";
-  return "bg-clay/25";
+  if (active) return "bg-mint";
+  if (score >= 9) return "bg-moss/75";
+  if (score >= 7) return "bg-moss/40";
+  if (score >= 5) return "bg-saffron/55";
+  return "bg-clay/30";
 }
 
 export function MonthChart({
@@ -30,14 +30,14 @@ export function MonthChart({
     <div className="card min-w-0 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[0.72rem] font-medium text-ink/75">
+          <p className="text-[0.72rem] font-medium text-ink/55">
             امتیاز سفر ماه‌به‌ماه
           </p>
-          <p className="font-display text-sm font-bold text-forest">
+          <p className="font-display text-sm font-bold text-ink">
             بهترین زمان برای {destinationName}
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[0.65rem] text-ink/75">
+        <div className="flex items-center gap-3 text-[0.65rem] text-ink/55">
           <span className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-moss" /> عالی
           </span>
@@ -45,7 +45,7 @@ export function MonthChart({
             <span className="h-2 w-2 rounded-full bg-saffron" /> متوسط
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-clay/40" /> سخت
+            <span className="h-2 w-2 rounded-full bg-clay/45" /> سخت
           </span>
         </div>
       </div>
@@ -75,8 +75,8 @@ export function MonthChart({
                   className={cn(
                     "whitespace-nowrap text-[0.62rem] transition",
                     isActive
-                      ? "font-bold text-forest"
-                      : "text-ink/75 group-hover:text-ink/75",
+                      ? "font-bold text-ink"
+                      : "text-ink/50 group-hover:text-ink",
                   )}
                 >
                   {monthName(m.month)}
@@ -87,7 +87,7 @@ export function MonthChart({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-cream/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <p className="font-display text-sm font-bold text-ink">
@@ -95,9 +95,9 @@ export function MonthChart({
             </p>
             <ScorePill score={active.score} />
           </div>
-          <p className="mt-1 text-[0.8rem] leading-7 text-ink/75">{active.note}</p>
+          <p className="mt-1 text-[0.8rem] leading-7 text-ink/60">{active.note}</p>
         </div>
-        <p className="shrink-0 text-[0.68rem] text-ink/75">
+        <p className="shrink-0 text-[0.68rem] text-ink/50">
           {faNum(active.score)} از ۱۰
         </p>
       </div>

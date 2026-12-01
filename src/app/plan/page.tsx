@@ -119,7 +119,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
           <p className="eyebrow">
             {monthName(q.month)} · {faNum(q.days)} روز · {tierLabel}
           </p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-forest sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow sm:text-4xl">
             {faNum(q.days)} روز در {d.name}
           </h1>
           <p className="mt-3 max-w-xl text-[0.88rem] leading-8 text-ink/75">
@@ -144,10 +144,10 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <PlanActions />
-          <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper px-4 py-2.5">
+          <div className="flex items-center gap-4 rounded-2xl border border-line bg-white/5 px-4 py-2.5">
             <div>
               <p className="text-[0.62rem] text-ink/75">برآورد هزینهٔ کل</p>
-              <p className="num font-display text-base font-extrabold text-forest">
+              <p className="num font-display text-base font-extrabold text-mint">
                 {formatToman(plan.budget.total)}
               </p>
             </div>
@@ -169,7 +169,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
             {plan.warnings.map((warning) => (
               <div
                 key={warning}
-                className="flex items-start gap-2.5 rounded-2xl border border-clay/25 bg-clay/5 px-4 py-3 text-[0.78rem] leading-7 text-clay-ink"
+                className="flex items-start gap-2.5 rounded-2xl border border-clay/30 bg-clay/10 px-4 py-3 text-[0.78rem] leading-7 text-clay-ink"
               >
                 <AlertTriangle size={15} className="mt-1.5 shrink-0" aria-hidden="true" />
                 {warning}
@@ -185,7 +185,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
 
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="card p-5">
-              <h2 className="font-display text-sm font-bold text-forest">خلاصهٔ سفر</h2>
+              <h2 className="font-display text-sm font-bold text-mint">خلاصهٔ سفر</h2>
               <dl className="mt-3 space-y-2.5 text-[0.75rem]">
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-ink/75">مسیر</dt>
@@ -210,7 +210,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
                   </dd>
                 </div>
               </dl>
-              <div className="mt-3 rounded-xl bg-cream/70 p-3 text-[0.7rem] leading-6 text-ink/75">
+              <div className="mt-3 rounded-xl bg-white/[0.05] p-3 text-[0.7rem] leading-6 text-ink/75">
                 {route.notes[0]}
               </div>
             </div>
@@ -218,7 +218,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
             <div className="card p-5">
               <div className="flex items-center gap-2">
                 <Wallet size={15} className="text-moss" aria-hidden="true" />
-                <h2 className="font-display text-sm font-bold text-forest">هزینه‌ها</h2>
+                <h2 className="font-display text-sm font-bold text-mint">هزینه‌ها</h2>
               </div>
               <ul className="mt-3 space-y-2 text-[0.74rem]">
                 {[
@@ -235,8 +235,8 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
                 ))}
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[0.78rem] font-bold">
-                <span className="text-forest">جمع</span>
-                <span className="num text-forest">{formatToman(plan.budget.total)}</span>
+                <span className="text-mint">جمع</span>
+                <span className="num text-mint">{formatToman(plan.budget.total)}</span>
               </div>
               <p className="mt-2 text-[0.62rem] leading-5 text-ink/75">
                 {faNum(plan.budget.nights)} شب · {faNum(plan.budget.rooms)} اتاق ·{" "}
@@ -249,7 +249,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
             </div>
 
             <div className="card p-5">
-              <h2 className="font-display text-sm font-bold text-forest">چی ببریم</h2>
+              <h2 className="font-display text-sm font-bold text-mint">چی ببریم</h2>
               <ul className="mt-3 space-y-2">
                 {plan.packing.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-[0.72rem] leading-6 text-ink/75">
@@ -272,7 +272,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
       <section className="wrap mt-12 scroll-mt-24" id="edit">
         <details className="group card overflow-hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
-            <span className="flex items-center gap-2 font-display text-sm font-bold text-forest">
+            <span className="flex items-center gap-2 font-display text-sm font-bold text-mint">
               <Sparkles size={15} aria-hidden="true" />
               تغییر مقصد، روز یا بودجه
             </span>
@@ -282,7 +282,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
               aria-hidden="true"
             />
           </summary>
-          <div className="border-t border-line bg-cream/40 p-4 sm:p-5">
+          <div className="border-t border-line bg-white/[0.03] p-4 sm:p-5">
             <PlannerForm
               defaultDestination={d.slug}
               defaultDays={q.days}
@@ -314,7 +314,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
                 className="card flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
               >
                 <div>
-                  <p className="font-display text-[0.85rem] font-bold text-forest">{near.name}</p>
+                  <p className="font-display text-[0.85rem] font-bold text-mint">{near.name}</p>
                   <p className="mt-1 text-[0.65rem] text-ink/75 num">
                     {faNum(near.drive.km)} کیلومتر · {formatDuration(near.drive.minutes)}
                   </p>
@@ -352,7 +352,7 @@ function PlanLanding({ month }: { month: number }) {
       <section className="wrap pt-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow justify-center">برنامه‌ساز ۵۰۰ مایل</p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-forest sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow sm:text-4xl">
             آخر هفته‌ات را از اینجا بساز
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[0.9rem] leading-9 text-ink/75">
@@ -386,14 +386,14 @@ function PlanLanding({ month }: { month: number }) {
           ].map((step) => (
             <div key={step.title} className="card p-5">
               <step.icon size={18} className="text-moss" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-sm font-bold text-forest">{step.title}</h2>
+              <h2 className="mt-3 font-display text-sm font-bold text-mint">{step.title}</h2>
               <p className="mt-1.5 text-[0.75rem] leading-7 text-ink/75">{step.text}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-line bg-paper p-5">
-          <p className="font-display text-sm font-bold text-forest">یک برنامهٔ آماده امتحان کن</p>
+        <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p className="font-display text-sm font-bold text-mint">یک برنامهٔ آماده امتحان کن</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { label: "۳ روزه، رشت، خانواده", href: "/plan?to=rasht&days=3&month=2&tier=mid&party=family" },
@@ -401,7 +401,7 @@ function PlanLanding({ month }: { month: number }) {
               { label: "۳ روزه، ماسوله، دوستان", href: "/plan?to=masuleh&days=3&month=7&tier=mid&party=friends" },
               { label: "۳ روزه، انزلی، خانواده", href: "/plan?to=bandar-anzali&days=3&month=6&tier=mid&party=family" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="chip hover:border-moss hover:text-forest">
+              <Link key={item.href} href={item.href} className="chip hover:border-moss hover:text-mint">
                 {item.label}
               </Link>
             ))}

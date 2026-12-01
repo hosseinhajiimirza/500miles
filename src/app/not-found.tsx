@@ -10,7 +10,7 @@ export default function NotFound() {
           <Scene variant="masuleh" decorative />
         </div>
         <p className="eyebrow mt-8 justify-center">۴۰۴</p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold text-forest">
+        <h1 className="mt-3 font-display text-3xl font-extrabold text-mint text-glow">
           این مسیر به جایی نمی‌رسد
         </h1>
         <p className="mx-auto mt-3 max-w-md text-[0.85rem] leading-8 text-ink/75">

@@ -7,16 +7,19 @@ import {
   Compass,
   MapPin,
   ShieldCheck,
+  Sparkles,
   Wallet,
 } from "lucide-react";
 import { destinations } from "@/content/destinations";
-import { foodHighlights, method, quickFacts, site } from "@/content/site";
+import { foodHighlights, method, site } from "@/content/site";
 import { PlannerForm } from "@/components/planner-form";
 import { Scene } from "@/components/scene";
 import { DestinationGrid } from "@/components/destination-grid";
 import { MonthChart } from "@/components/month-chart";
 import { RouteMap } from "@/components/route-map";
 import { SectionHeading } from "@/components/ui";
+import { AskBar } from "@/components/ask-bar";
+import { DestinationRail } from "@/components/destination-rail";
 import { currentJalaliMonth, faNum, formatDuration } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -57,74 +60,76 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="wrap pt-8 sm:pt-12">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.02fr_1fr]">
+      <section className="relative pb-14 pt-3 sm:pt-6">
+        <div className="wrap">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
             <div className="fade-up">
-              <p className="eyebrow">راهنمای سفر آخر هفته · گیلان</p>
-              <h1 className="mt-4 text-balance font-display text-[2.4rem] font-extrabold leading-[1.28] text-forest sm:text-[3rem] lg:text-[3.4rem]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[0.68rem] text-mint backdrop-blur-xl">
+                <Sparkles size={13} className="text-saffron" aria-hidden="true" />
+                تجربهٔ سینمایی سفر · گیلان
+              </span>
+
+              <h1 className="mt-5 text-balance font-display text-[2.6rem] font-extrabold leading-[1.2] text-ink text-glow sm:text-[3.4rem] lg:text-[3.7rem]">
                 گیلان، برای آخر هفته ساخته شده.
               </h1>
-              <p className="mt-5 max-w-lg text-[0.98rem] leading-9 text-ink/75">
+
+              <p className="mt-5 max-w-xl text-[0.98rem] leading-9 text-ink/70">
                 از تهران تا گیلان: بهترین مسیر، توقف‌های ارزشمند، غذا و هزینه‌ای
                 که واقعاً در می‌آید — همه در یک برنامهٔ آماده و قابل تغییر.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href="#planner" className="btn-clay">
+                <Link href="#planner" className="glass-cta">
                   برنامهٔ سفرت را بساز
                   <ArrowLeft size={17} aria-hidden="true" />
                 </Link>
-                <Link href="/routes" className="btn-ghost">
+                <Link href="/destinations" className="btn-ghost">
                   <Compass size={16} aria-hidden="true" />
-                  مقایسهٔ مسیرها
+                  کاوش مقصدها
                 </Link>
               </div>
 
-              <div className="mt-9 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
-                {quickFacts.map((fact) => (
-                  <div key={fact.label} className="border-r-2 border-line-strong/70 pr-3">
-                    <p className="font-display text-xl font-extrabold text-forest num">
-                      {fact.value}
-                    </p>
-                    <p className="mt-0.5 text-[0.65rem] leading-5 text-ink/75">
-                      {fact.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="fade-in relative">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] border border-line bg-mist shadow-[var(--shadow-soft)]">
-                <Scene variant="hero" />
-                <div className="absolute inset-0 bg-gradient-to-t from-forest/35 via-transparent to-transparent" />
+              <div className="mt-7 max-w-xl">
+                <AskBar />
               </div>
 
-              <div className="absolute -bottom-4 right-4 flex items-center gap-3 rounded-2xl border border-line bg-paper/95 p-3 shadow-[var(--shadow-soft)] backdrop-blur sm:right-6">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-forest text-paper">
-                  <Car size={18} aria-hidden="true" />
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.7rem] text-ink/55">
+                <span className="flex items-center gap-1.5">
+                  <Car size={13} aria-hidden="true" />
+                  {faNum(330)} کیلومتر تا رشت
                 </span>
-                <div>
-                  <p className="text-[0.7rem] text-ink/75">تهران → رشت</p>
-                  <p className="num text-sm font-bold text-forest">
-                    {faNum(330)} کیلومتر · {formatDuration(235)}
-                  </p>
-                </div>
+                <span className="flex items-center gap-1.5">
+                  <CalendarDays size={13} aria-hidden="true" />
+                  بهترین ماه: اردیبهشت
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck size={13} aria-hidden="true" />
+                  {faNum(destinations.length)} مقصد بررسی‌شده
+                </span>
               </div>
+            </div>
 
-              <div className="absolute -top-3 left-4 rounded-full border border-line bg-paper/95 px-3 py-1.5 text-[0.68rem] text-moss shadow-sm backdrop-blur">
-                بهترین ماه: اردیبهشت
-              </div>
+            <div className="fade-in">
+              <DestinationRail />
             </div>
           </div>
 
-          {/* Planner */}
-          <div id="planner" className="mt-14 scroll-mt-24 sm:mt-16">
-            <div className="mx-auto max-w-4xl">
-              <PlannerForm month={month} />
+        </div>
+      </section>
+
+      {/* Planner */}
+      <section id="planner" className="wrap mt-14 scroll-mt-28 sm:mt-16">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="eyebrow">بدون ثبت‌نام</p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold text-ink">
+                برنامهٔ سفرت را بساز
+              </h2>
             </div>
+            <span className="chip hidden sm:inline-flex">۲ تا ۴ روز</span>
           </div>
+          <PlannerForm month={month} />
         </div>
       </section>
 
@@ -169,16 +174,19 @@ export default function HomePage() {
             >
               <div className="relative aspect-[16/7] overflow-hidden">
                 <Scene variant={plan.scene} decorative />
-                <span className="absolute right-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 text-[0.62rem] font-semibold text-forest backdrop-blur">
+                <div className="absolute inset-0 bg-gradient-to-t from-night/50 to-transparent" />
+                <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-[0.62rem] font-semibold text-ink backdrop-blur-xl">
                   {plan.meta}
                 </span>
               </div>
               <div className="p-5">
-                <h3 className="font-display text-base font-extrabold text-forest">
+                <h3 className="font-display text-base font-extrabold text-ink">
                   {plan.title}
                 </h3>
-                <p className="mt-2 text-[0.8rem] leading-7 text-ink/75">{plan.desc}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-clay-ink">
+                <p className="mt-2 text-[0.8rem] leading-7 text-ink/60">
+                  {plan.desc}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-saffron">
                   دیدن برنامه
                   <ArrowLeft
                     size={15}
@@ -207,7 +215,7 @@ export default function HomePage() {
                 { icon: MapPin, text: "بهترین ماه برای هر مقصد متفاوت است." },
                 { icon: ShieldCheck, text: "ریسک برف و بسته‌شدن جاده در زمستان هشدار داده می‌شود." },
               ].map((item) => (
-                <p key={item.text} className="flex items-center gap-2.5 text-[0.82rem] text-ink/75">
+                <p key={item.text} className="flex items-center gap-2.5 text-[0.82rem] text-ink/60">
                   <item.icon size={15} className="text-moss" aria-hidden="true" />
                   {item.text}
                 </p>
@@ -247,16 +255,16 @@ export default function HomePage() {
               },
             ].map((r) => (
               <div key={r.title} className="card flex gap-3 p-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-forest">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-mint">
                   <r.icon size={16} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-display text-[0.88rem] font-bold text-forest">{r.title}</p>
-                  <p className="mt-1 text-[0.75rem] leading-6 text-ink/75">{r.text}</p>
+                  <p className="font-display text-[0.88rem] font-bold text-ink">{r.title}</p>
+                  <p className="mt-1 text-[0.75rem] leading-6 text-ink/55">{r.text}</p>
                 </div>
               </div>
             ))}
-            <div className="rounded-2xl border border-dashed border-line-strong p-4 text-[0.72rem] leading-6 text-ink/75">
+            <div className="rounded-2xl border border-dashed border-white/15 p-4 text-[0.72rem] leading-6 text-ink/45">
               زمان‌ها بدون ترافیک و با یک توقف کوتاه محاسبه شده‌اند. جمعه‌ها و
               تعطیلات، ۳۰ تا ۹۰ دقیقه اضافه کنید.
             </div>
@@ -265,14 +273,14 @@ export default function HomePage() {
       </section>
 
       {/* Food */}
-      <section className="mt-20 bg-forest py-16 text-paper">
+      <section className="glass-band mt-20 py-16">
         <div className="wrap">
           <div className="max-w-2xl">
-            <p className="eyebrow !text-saffron">سفرهٔ گیلان</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
+            <p className="eyebrow">سفرهٔ گیلان</p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-ink sm:text-3xl">
               غذا، دلیل کافی برای رفتن
             </h2>
-            <p className="mt-3 text-sm leading-8 text-paper/60">
+            <p className="mt-3 text-sm leading-8 text-ink/60">
               در ۵۰۰ مایل، برای هر مقصد گفته‌ایم چه بخورید، کجا و با چه بودجه‌ای.
               این‌ها شش چیزی است که هیچ سفری به گیلان بدون آن‌ها کامل نیست.
             </p>
@@ -281,19 +289,19 @@ export default function HomePage() {
             {foodHighlights.map((food) => (
               <div
                 key={food.name}
-                className="flex items-start gap-3 rounded-2xl border border-paper/10 bg-paper/5 p-4 transition hover:bg-paper/10"
+                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl transition hover:border-white/20 hover:bg-white/[0.07]"
               >
                 <span className="text-2xl" aria-hidden="true">
                   {food.emoji}
                 </span>
                 <div>
-                  <p className="font-display text-[0.92rem] font-bold">{food.name}</p>
-                  <p className="mt-1 text-[0.72rem] leading-6 text-paper/65">{food.note}</p>
+                  <p className="font-display text-[0.92rem] font-bold text-ink">{food.name}</p>
+                  <p className="mt-1 text-[0.72rem] leading-6 text-ink/50">{food.note}</p>
                 </div>
               </div>
             ))}
           </div>
-          <p className="mt-8 text-[0.72rem] text-paper/60">
+          <p className="mt-8 text-[0.72rem] text-ink/40">
             برای هر مقصد، فهرست غذا با محدودهٔ قیمت و مناسب‌بودن برای خانواده در
             صفحهٔ همان مقصد آمده است.
           </p>
@@ -312,13 +320,13 @@ export default function HomePage() {
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {method.map((item, index) => (
             <div key={item.title} className="card p-5">
-              <span className="num font-display text-2xl font-extrabold text-clay-ink/80">
+              <span className="num font-display text-2xl font-extrabold text-clay-ink/70">
                 {faNum(index + 1).padStart(2, "۰")}
               </span>
-              <h3 className="mt-2 font-display text-[0.92rem] font-bold text-forest">
+              <h3 className="mt-2 font-display text-[0.92rem] font-bold text-ink">
                 {item.title}
               </h3>
-              <p className="mt-2 text-[0.75rem] leading-7 text-ink/75">{item.body}</p>
+              <p className="mt-2 text-[0.75rem] leading-7 text-ink/55">{item.body}</p>
             </div>
           ))}
         </div>
@@ -326,41 +334,35 @@ export default function HomePage() {
 
       {/* Final CTA */}
       <section className="wrap mt-20">
-        <div className="relative overflow-hidden rounded-[2rem] bg-clay px-6 py-12 text-white sm:px-12">
-          <div className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-white/10" aria-hidden="true" />
-          <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-forest/20" aria-hidden="true" />
+        <div className="glass-strong relative overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12">
+          <div className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-saffron/20 blur-3xl" aria-hidden="true" />
+          <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-clay/25 blur-3xl" aria-hidden="true" />
           <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[0.72rem] font-medium tracking-wide text-white">
+              <p className="text-[0.72rem] font-medium tracking-wide text-ink/60">
                 همین حالا، بدون ثبت‌نام
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-ink sm:text-3xl">
                 برنامهٔ آخر هفته‌ات را بساز
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-8 text-white">
+              <p className="mt-2 max-w-xl text-sm leading-8 text-ink/60">
                 مقصد، تعداد روز و بودجه را بگو؛ مسیر، توقف‌ها و هزینه را
                 ساعت‌به‌ساعت تحویل بگیر.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/plan"
-                className="btn bg-white text-clay-ink hover:bg-cream"
-              >
+              <Link href="/plan" className="glass-cta">
                 شروع برنامه‌ریزی
                 <ArrowLeft size={17} aria-hidden="true" />
               </Link>
-              <Link
-                href="/budget"
-                className="btn border border-white/30 text-white hover:bg-white/10"
-              >
+              <Link href="/budget" className="btn-ghost">
                 <Wallet size={16} aria-hidden="true" />
                 محاسبهٔ هزینه
               </Link>
             </div>
           </div>
         </div>
-        <p className="mt-4 text-center text-[0.65rem] text-ink/75">
+        <p className="mt-4 text-center text-[0.65rem] text-ink/35">
           {site.name} — برآوردها تخمینی‌اند و جای میدانی‌شدن دارند. آخرین
           به‌روزرسانی: {site.updatedAt}
         </p>

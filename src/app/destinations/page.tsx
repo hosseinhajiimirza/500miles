@@ -22,7 +22,7 @@ export default function DestinationsPage() {
           <div className="absolute inset-0 bg-gradient-to-l from-forest/80 via-forest/45 to-forest/15" />
           <div className="relative max-w-2xl px-6 py-14 sm:px-10 sm:py-20">
             <p className="eyebrow !text-saffron">۶ مقصد · ۱۲ ماه · ۳ مسیر</p>
-            <h1 className="mt-3 font-display text-3xl font-extrabold text-paper sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl font-extrabold text-paper text-glow sm:text-4xl">
               کجای گیلان؟
             </h1>
             <p className="mt-4 text-[0.92rem] leading-9 text-paper/75">
@@ -50,7 +50,7 @@ export default function DestinationsPage() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="eyebrow">فهرست</p>
-            <h2 className="mt-1 font-display text-xl font-extrabold text-forest">
+            <h2 className="mt-1 font-display text-xl font-extrabold text-mint">
               همهٔ مقصدها
             </h2>
           </div>

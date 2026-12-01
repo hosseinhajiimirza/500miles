@@ -26,11 +26,11 @@ export function SectionHeading({
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 className="mt-2 text-balance font-display text-2xl font-extrabold text-forest sm:text-3xl">
+        <h2 className="mt-2 text-balance font-display text-2xl font-extrabold text-ink text-glow sm:text-3xl">
           {title}
         </h2>
         {description && (
-          <p className="mt-2 text-sm leading-8 text-ink/75 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-8 text-ink/60 sm:text-[0.95rem]">
             {description}
           </p>
         )}
@@ -38,7 +38,7 @@ export function SectionHeading({
       {href && (
         <Link
           href={href}
-          className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-clay-ink hover:text-clay"
+          className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-saffron hover:text-ink"
         >
           {linkLabel}
           <ArrowLeft
@@ -66,38 +66,17 @@ export function Stat({
   return (
     <div
       className={cn(
-        "rounded-2xl border p-4",
+        "rounded-2xl border p-4 backdrop-blur-xl",
         tone === "light"
-          ? "border-line bg-paper/70"
-          : "border-paper/15 bg-paper/5",
+          ? "border-white/12 bg-white/[0.05]"
+          : "border-white/10 bg-black/20",
       )}
     >
-      <p
-        className={cn(
-          "font-display text-2xl font-extrabold num",
-          tone === "light" ? "text-forest" : "text-paper",
-        )}
-      >
+      <p className="font-display text-2xl font-extrabold text-mint num">
         {value}
       </p>
-      <p
-        className={cn(
-          "mt-1 text-[0.72rem] font-medium",
-          tone === "light" ? "text-ink/75" : "text-paper/70",
-        )}
-      >
-        {label}
-      </p>
-      {note && (
-        <p
-          className={cn(
-            "mt-0.5 text-[0.68rem]",
-            tone === "light" ? "text-ink/75" : "text-paper/65",
-          )}
-        >
-          {note}
-        </p>
-      )}
+      <p className="mt-1 text-[0.72rem] font-medium text-ink/55">{label}</p>
+      {note && <p className="mt-0.5 text-[0.68rem] text-ink/40">{note}</p>}
     </div>
   );
 }
@@ -105,16 +84,21 @@ export function Stat({
 export function ScorePill({ score }: { score: number }) {
   const tone =
     score >= 9
-      ? "bg-forest text-paper"
+      ? "bg-mint text-night"
       : score >= 7
-        ? "bg-moss/15 text-forest"
+        ? "bg-moss/20 text-mint"
         : score >= 5
-          ? "bg-saffron/25 text-clay-ink"
-          : "bg-clay/10 text-clay-ink";
+          ? "bg-saffron/20 text-saffron"
+          : "bg-clay/15 text-clay-ink";
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-bold num", tone)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-bold num",
+        tone,
+      )}
+    >
       {new Intl.NumberFormat("fa-IR").format(score)}
-      <span className="font-medium opacity-90">/ ۱۰</span>
+      <span className="font-medium opacity-70">/ ۱۰</span>
     </span>
   );
 }
@@ -132,7 +116,7 @@ export function ArrowLink({
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-moss",
+        "group inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-saffron",
         className,
       )}
     >

@@ -25,15 +25,15 @@ const iconFor: Record<PlanItem["kind"], React.ElementType> = {
 };
 
 const toneFor: Record<PlanItem["kind"], string> = {
-  depart: "bg-clay text-white",
-  drive: "bg-water text-white",
-  stop: "bg-saffron text-ink",
-  arrive: "bg-clay text-white",
-  meal: "bg-forest text-paper",
-  checkin: "bg-moss text-paper",
-  poi: "bg-paper text-forest border border-moss/40",
-  rest: "bg-sage text-forest",
-  note: "bg-cream text-moss border border-line-strong",
+  depart: "bg-clay/20 text-clay-ink border border-clay/30",
+  drive: "bg-water/15 text-water border border-water/25",
+  stop: "bg-saffron/20 text-saffron border border-saffron/30",
+  arrive: "bg-clay/20 text-clay-ink border border-clay/30",
+  meal: "bg-moss/15 text-moss border border-moss/25",
+  checkin: "bg-mint/15 text-mint border border-mint/25",
+  poi: "bg-white/10 text-mint border border-white/15",
+  rest: "bg-white/5 text-ink/70 border border-white/10",
+  note: "bg-white/[0.04] text-ink/55 border border-white/10",
 };
 
 function Item({ item }: { item: PlanItem }) {
@@ -42,11 +42,11 @@ function Item({ item }: { item: PlanItem }) {
   return (
     <li className="relative flex gap-3.5 pb-6 last:pb-0">
       <div className="flex w-14 shrink-0 flex-col items-center pt-0.5 sm:w-16">
-        <span className="num text-[0.68rem] font-bold text-ink/75">
+        <span className="num text-[0.68rem] font-bold text-ink/65">
           {formatClock(item.time)}
         </span>
         {item.endTime !== undefined && (
-          <span className="num text-[0.55rem] leading-4 text-ink/75">
+          <span className="num text-[0.55rem] leading-4 text-ink/45">
             تا {formatClock(item.endTime)}
           </span>
         )}
@@ -58,14 +58,14 @@ function Item({ item }: { item: PlanItem }) {
         >
           <Icon size={16} aria-hidden="true" />
         </span>
-        <span className="mt-2 w-px flex-1 bg-line" aria-hidden="true" />
+        <span className="mt-2 w-px flex-1 bg-white/10" aria-hidden="true" />
       </div>
 
       <div className="min-w-0 flex-1 pt-0.5">
         <p
           className={cn(
             "text-[0.9rem] font-semibold text-ink",
-            isDrive && "font-display text-[0.98rem] text-forest",
+            isDrive && "font-display text-[0.98rem] text-mint",
           )}
         >
           {item.title}
@@ -74,7 +74,7 @@ function Item({ item }: { item: PlanItem }) {
           <p className="mt-1 text-[0.72rem] leading-6 text-clay-ink">{item.meta}</p>
         )}
         {item.detail && (
-          <p className="mt-1 text-[0.78rem] leading-7 text-ink/75">{item.detail}</p>
+          <p className="mt-1 text-[0.78rem] leading-7 text-ink/55">{item.detail}</p>
         )}
       </div>
     </li>
@@ -90,10 +90,10 @@ export function PlanTimeline({ plan }: { plan: Plan }) {
           .reduce((sum, item) => sum + ((item.endTime ?? 0) - item.time), 0);
         return (
         <section key={day.index} className="card overflow-hidden">
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-cream/50 px-5 py-4">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-5 py-4">
             <div>
               <p className="eyebrow text-[0.7rem]">{day.label}</p>
-              <h2 className="mt-1 font-display text-lg font-extrabold text-forest">
+              <h2 className="mt-1 font-display text-lg font-extrabold text-ink">
                 {day.title}
               </h2>
             </div>
