@@ -24,6 +24,12 @@ FROM base AS builder
 ENV NODE_ENV=production
 # Emit .next/standalone for the runtime image (see next.config.ts).
 ENV DOCKER_BUILD=1
+# Keep the build worker pool small. Build hosts can have many CPUs but a low
+# PID/thread limit, which makes Next 16 spawn 30+ workers and abort inside
+# Rust/Tokio ("OS can't spawn worker thread: Resource temporarily unavailable").
+# Override with --build-arg NEXT_BUILD_CPUS=1 on very constrained builders.
+ARG NEXT_BUILD_CPUS=2
+ENV NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS}
 
 # NEXT_PUBLIC_* values are inlined into the client bundle at BUILD time,
 # so they must be passed as build args, not runtime environment variables.

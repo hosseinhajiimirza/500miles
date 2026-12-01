@@ -93,6 +93,7 @@ docker compose ps         # وضعیت healthcheck
 - ایمیج چندمرحله‌ای است و از خروجی `standalone` نکست استفاده می‌کند: بدون `npm`، بدون سورس و بدون `devDependencies` (حدود ۲۰۰ مگابایت).
 - کانتینر با کاربر غیرریشه (`nextjs`، uid 1001)، فایل‌سیستم فقط‌خواندنی، `cap_drop: ALL` و `no-new-privileges` اجرا می‌شود.
 - healthcheck روی `/` تعریف شده و از `fetch` داخلی Node استفاده می‌کند (بدون `curl`/`wget` در ایمیج).
+- build داخل کانتینر با `NEXT_BUILD_CPUS=2` اجرا می‌شود تا روی سرورهای build با محدودیت thread/PID، Next ده‌ها worker نسازد و با خطای «OS can't spawn worker thread» از کار نیفتد. اگر باز هم شکست خورد: `NEXT_BUILD_CPUS=1 docker compose build`.
 
 `NEXT_PUBLIC_SITE_URL` در **زمان build** داخل باندل کلاینت inline می‌شود؛ بعد از تغییرش باید دوباره بسازید:
 
