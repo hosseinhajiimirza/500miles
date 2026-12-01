@@ -132,6 +132,8 @@ function friendlyError(code: string, fallback: string): string {
       return "پاسخ مدل قابل خواندن نبود. دوباره تلاش کن.";
     case "rate_limited":
       return "محدودیت نرخ مدل فعال شد؛ کمی بعد دوباره تلاش کن.";
+    case "insufficient_credits":
+      return "اعتبار OpenCode Console تمام شده است. اگر اشتراک Go داری، TRAVEL_INFERENCE_URL را روی endpoint Go بگذار؛ وگرنه اعتبار اضافه کن.";
     default:
       return fallback;
   }

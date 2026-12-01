@@ -17,6 +17,7 @@ type Options = {
   apiKey: string;
   model: string;
   timeoutMs: number;
+  userAgent?: string;
   fetchImpl?: FetchLike;
 };
 
@@ -27,6 +28,8 @@ type StreamInput = {
   onDelta?: (text: string) => void;
   toolChoice?: "auto" | "none";
   temperature?: number;
+  /** Stable per-conversation id; sent as `x-opencode-session` on Go. */
+  sessionId?: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -56,6 +59,13 @@ function mapStatus(status: number): AppError {
     return new AppError("rate_limited", {
       message: "The AI provider is rate limiting requests.",
       retryAfterSeconds: 15,
+      details: { upstreamStatus: status },
+    });
+  }
+  if (status === 402) {
+    return new AppError("insufficient_credits", {
+      message:
+        "The OpenCode Console balance is empty. If you have an OpenCode Go subscription, set TRAVEL_INFERENCE_URL=https://opencode.ai/inference/go/openai/v1; otherwise top up Console credits.",
       details: { upstreamStatus: status },
     });
   }
@@ -177,6 +187,8 @@ export class OpenAICompatibleModel implements ChatModel {
   private readonly baseUrl: string;
   private readonly apiKey: string;
   private readonly timeoutMs: number;
+  private readonly userAgent: string;
+  private readonly sendSessionHeader: boolean;
   private readonly fetchImpl: FetchLike;
 
   constructor(options: Options) {
@@ -184,14 +196,21 @@ export class OpenAICompatibleModel implements ChatModel {
     this.baseUrl = options.baseUrl;
     this.apiKey = options.apiKey;
     this.timeoutMs = options.timeoutMs;
+    this.userAgent = options.userAgent ?? "500miles-travel-assistant/1.0";
+    // OpenCode Go requires a stable session id for routing/prompt caching.
+    this.sendSessionHeader = /\/inference\/go(\/|$)/.test(options.baseUrl);
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
-  private headers(): Record<string, string> {
+  private headers(sessionId?: string): Record<string, string> {
     return {
       authorization: `Bearer ${this.apiKey}`,
       "content-type": "application/json",
       accept: "application/json",
+      "user-agent": this.userAgent,
+      ...(this.sendSessionHeader && sessionId
+        ? { "x-opencode-session": sessionId }
+        : {}),
     };
   }
 
@@ -219,7 +238,7 @@ export class OpenAICompatibleModel implements ChatModel {
     try {
       response = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: this.headers(),
+        headers: this.headers(input.sessionId),
         body: JSON.stringify(body),
         signal: this.signalWithTimeout(input.signal),
         cache: "no-store",
@@ -325,6 +344,7 @@ export class OpenAICompatibleModel implements ChatModel {
     messages: ModelMessage[];
     signal?: AbortSignal;
     maxTokens?: number;
+    sessionId?: string;
   }): Promise<string> {
     const baseBody = {
       model: this.model,
@@ -337,7 +357,7 @@ export class OpenAICompatibleModel implements ChatModel {
     const attempt = async (withJsonMode: boolean): Promise<Response> =>
       this.fetchImpl(`${this.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: this.headers(),
+        headers: this.headers(input.sessionId),
         body: JSON.stringify({
           ...baseBody,
           ...(withJsonMode ? { response_format: { type: "json_object" } } : {}),

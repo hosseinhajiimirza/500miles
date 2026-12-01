@@ -46,12 +46,14 @@ export type ChatModel = {
     signal?: AbortSignal;
     onDelta?: (text: string) => void;
     toolChoice?: "auto" | "none";
+    sessionId?: string;
   }) => Promise<{ text: string; toolCalls: ToolCall[]; finishReason?: string }>;
 
   completeJson: (input: {
     messages: ModelMessage[];
     signal?: AbortSignal;
     maxTokens?: number;
+    sessionId?: string;
   }) => Promise<string>;
 };
 

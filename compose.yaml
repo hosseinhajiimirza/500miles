@@ -24,6 +24,8 @@ services:
       OPENCODE_DATA_DIR: /app/.data
       # Travel assistant (main product): model key + live data sources.
       OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
+      # Console default. With an OpenCode Go key use:
+      # https://opencode.ai/inference/go/openai/v1
       TRAVEL_INFERENCE_URL: ${TRAVEL_INFERENCE_URL:-https://opencode.ai/inference/openai/v1}
       TRAVEL_MODEL: ${TRAVEL_MODEL:-deepseek-v4.1-flash}
       TRAVEL_GUARD_MODEL: ${TRAVEL_GUARD_MODEL:-}

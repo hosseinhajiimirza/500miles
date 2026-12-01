@@ -104,7 +104,11 @@ export class TravelService {
     return { deleted: true };
   }
 
-  private async classify(prompt: string, signal?: AbortSignal): Promise<GuardResult> {
+  private async classify(
+    prompt: string,
+    signal?: AbortSignal,
+    sessionId?: string,
+  ): Promise<GuardResult> {
     try {
       const raw = await this.deps.guardModel.completeJson({
         messages: [
@@ -112,8 +116,15 @@ export class TravelService {
           { role: "user", content: prompt.slice(0, 2_000) },
         ],
         signal,
-        maxTokens: 120,
+        maxTokens: 300,
+        ...(sessionId ? { sessionId } : {}),
       });
+      if (!raw.trim()) {
+        console.warn(
+          "[travel:guard] empty classifier output; failing open",
+          JSON.stringify({ model: this.deps.guardModel.model }),
+        );
+      }
       return parseGuardResult(raw);
     } catch (error) {
       if (signal?.aborted) throw error;
@@ -187,6 +198,9 @@ export class TravelService {
     let status: TravelMessageStatus = "completed";
     let writingAnnounced = false;
     let thinkingAnnounced = false;
+    const failedSignatures = new Set<string>();
+    let duplicateFailures = 0;
+    let toolsDisabled = false;
 
     const onDelta = (delta: string) => {
       if (!delta) return;
@@ -207,17 +221,17 @@ export class TravelService {
       thinkingAnnounced = true;
       safeEmit(emit, { type: "status", status: "thinking", at: Date.now() });
 
-      const guard = await this.classify(prompt, signal);
+      const guard = await this.classify(prompt, signal, conversationId);
+      console.info(
+        "[travel:guard]",
+        JSON.stringify({
+          requestId,
+          conversationId,
+          scope: guard.scope,
+          reason: guard.reason ?? null,
+        }),
+      );
       if (guard.scope !== "travel") {
-        console.info(
-          "[travel:guard]",
-          JSON.stringify({
-            requestId,
-            conversationId,
-            scope: guard.scope,
-            reason: guard.reason ?? null,
-          }),
-        );
         const refusal = guard.scope === "jailbreak" ? JAILBREAK_FA : OFF_TOPIC_FA;
         safeEmit(emit, { type: "guard", message: refusal, at: Date.now() });
         onDelta(refusal);
@@ -248,13 +262,15 @@ export class TravelService {
       for (let round = 0; round <= this.config.maxToolRounds; round += 1) {
         if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
-        const allowTools = round < this.config.maxToolRounds && this.deps.tools.specs.length > 0;
+        const allowTools =
+          !toolsDisabled && round < this.config.maxToolRounds && this.deps.tools.specs.length > 0;
         const result = await this.deps.model.stream({
           messages,
           tools: allowTools ? this.deps.tools.specs : [],
           toolChoice: allowTools ? "auto" : "none",
           signal,
           onDelta,
+          sessionId: conversationId,
         });
 
         if (result.toolCalls.length === 0) break;
@@ -267,6 +283,8 @@ export class TravelService {
           if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
           const label = this.deps.tools.label(call.name);
+          const signature = `${call.name}:${call.arguments}`;
+          const duplicate = failedSignatures.has(signature);
           safeEmit(emit, {
             type: "tool",
             toolId: call.id,
@@ -278,7 +296,19 @@ export class TravelService {
           });
           safeEmit(emit, { type: "status", status: "searching", at: Date.now() });
 
-          const outcome = await this.deps.tools.run(call.name, call.arguments, signal);
+          const outcome = duplicate
+            ? {
+                ok: false,
+                summary:
+                  "این ابزار با همین ورودی قبلاً ناموفق بود؛ دوباره تلاش نکن و با داده‌های موجود ادامه بده.",
+              }
+            : await this.deps.tools.run(call.name, call.arguments, signal);
+          if (duplicate) {
+            duplicateFailures += 1;
+            if (duplicateFailures >= 2) toolsDisabled = true;
+          } else if (!outcome.ok) {
+            failedSignatures.add(signature);
+          }
           if (!outcome.ok) {
             console.warn(
               "[travel:tool]",
@@ -286,6 +316,7 @@ export class TravelService {
                 requestId,
                 conversationId,
                 tool: call.name,
+                duplicate,
                 error: outcome.summary.slice(0, 300),
               }),
             );
@@ -326,6 +357,7 @@ export class TravelService {
           toolChoice: "none",
           signal,
           onDelta,
+          sessionId: conversationId,
         });
         if (!text.trim() && final.text) {
           text = final.text;
@@ -467,6 +499,7 @@ export function createTravelService(config: TravelConfig = getTravelConfig()): T
     apiKey: config.apiKey,
     model: config.model,
     timeoutMs: config.requestTimeoutMs,
+    userAgent: config.userAgent,
   });
 
   const guardModel =
@@ -477,6 +510,7 @@ export function createTravelService(config: TravelConfig = getTravelConfig()): T
           apiKey: config.apiKey,
           model: config.guardModel,
           timeoutMs: Math.min(config.requestTimeoutMs, 15_000),
+          userAgent: config.userAgent,
         });
 
   return new TravelService({

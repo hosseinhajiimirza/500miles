@@ -22,8 +22,9 @@ const OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast";
 const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 const OVERPASS_MIRRORS = [
   "https://overpass-api.de/api/interpreter",
+  "https://overpass.openstreetmap.fr/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
 ];
 const TAVILY_URL = "https://api.tavily.com/search";
 
@@ -438,41 +439,54 @@ export function createToolRunner(
         const cached = cache.get<string>(key);
         if (cached) return cached;
 
+        const failureKey = `fail:places:${category}:${location.lat.toFixed(
+          2,
+        )},${location.lon.toFixed(2)}`;
+        const cachedFailure = cache.get<string>(failureKey);
+        if (cachedFailure) throw new ToolError(cachedFailure);
+
         const query = buildOverpassQuery(
           category,
           location.lat,
           location.lon,
           Math.round(radiusKm * 1000),
         );
-        let lastError = "";
-        let places: Place[] = [];
 
-        for (const mirror of OVERPASS_MIRRORS) {
-          if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-          try {
-            const response = await fetchWithTimeout(
-              mirror,
-              {
-                method: "POST",
-                headers: { "content-type": "application/x-www-form-urlencoded" },
-                body: new URLSearchParams({ data: query }).toString(),
-              },
-              20_000,
-              signal,
-            );
-            const payload = await readJson(response);
-            places = parseOverpass(payload);
-            break;
-          } catch (error) {
-            lastError = error instanceof Error ? error.message : "خطای نامشخص";
-          }
-        }
-        if (places.length === 0) {
-          throw new ToolError(
-            lastError
-              ? `جست‌وجوی مکان‌ها ناموفق بود (${lastError}).`
-              : "مورد ثبت‌شده‌ای در نقشهٔ آزاد پیدا نشد.",
+        // Query the mirrors in parallel and take the first usable answer.
+        // Sequential retries used to cost up to 60s per tool call on a bad
+        // network, which made the whole agent loop time out.
+        const attempts = OVERPASS_MIRRORS.map(async (mirror) => {
+          const response = await fetchWithTimeout(
+            mirror,
+            {
+              method: "POST",
+              headers: { "content-type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({ data: query }).toString(),
+            },
+            9_000,
+            signal,
           );
+          const payload = await readJson(response);
+          const parsed = parseOverpass(payload);
+          if (parsed.length === 0) throw new ToolError("پاسخی از این میرور نرسید.");
+          return parsed;
+        });
+
+        let places: Place[] = [];
+        try {
+          places = await Promise.any(attempts);
+        } catch (error) {
+          const message =
+            error instanceof AggregateError
+              ? error.errors
+                  .map((item) => (item instanceof Error ? item.message : String(item)))
+                  .join(" | ")
+              : error instanceof Error
+                ? error.message
+                : "خطای نامشخص";
+          const summary = `جست‌وجوی مکان‌ها ناموفق بود (${message.slice(0, 160)}).`;
+          cache.set(failureKey, summary, 60_000);
+          throw new ToolError(summary);
         }
 
         const seenNames = new Set<string>();
@@ -660,7 +674,10 @@ export function createToolRunner(
       }
 
       try {
-        const summary = await runTool(name, args, signal);
+        // Hard cap per tool call so a slow public API cannot stall the agent.
+        const cap = AbortSignal.timeout(25_000);
+        const combined = signal ? AbortSignal.any([signal, cap]) : cap;
+        const summary = await runTool(name, args, combined);
         return { ok: true, summary };
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") throw error;

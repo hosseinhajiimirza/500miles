@@ -154,8 +154,8 @@ npm run dev   # http://localhost:3000
 ```
 
 - کلید Console: `TRAVEL_INFERENCE_URL=https://opencode.ai/inference/openai/v1`
-- کلید Go: `TRAVEL_INFERENCE_URL=https://opencode.ai/inference/go/openai/v1`
-- `TRAVEL_MODEL` شناسهٔ خام مدل است (بدون `provider/`).
+- کلید Go: `TRAVEL_INFERENCE_URL=https://opencode.ai/inference/go/openai/v1` — با آدرس Console، کلید Go خطای **402 (نبود اعتبار)** می‌دهد؛ Go فقط روی endpoint خودش حساب می‌شود.
+- `TRAVEL_MODEL` شناسهٔ خام مدل است (بدون `provider/`). برای Go از مدل‌های Go (مثل `deepseek-v4.1-flash`) استفاده کن.
 - در production بدون `OPENCODE_ACCESS_PASSWORD` (و بدون `OPENCODE_ALLOW_ANONYMOUS=true`) دستیار عمداً خاموش است.
 
 ### داکر

@@ -1,6 +1,7 @@
 import { jsonResponse } from "@/lib/opencode/errors";
 import { isAppError } from "@/lib/opencode/errors";
 import { withChatAccess } from "@/lib/opencode/http";
+import { randomUUID } from "node:crypto";
 import { getTravelConfig } from "@/lib/travel/config";
 import { OpenAICompatibleModel } from "@/lib/travel/model";
 
@@ -62,13 +63,15 @@ export const GET = withChatAccess(async (request, ctx) => {
       apiKey: config.apiKey,
       model: config.model,
       timeoutMs: Math.min(config.requestTimeoutMs, 20_000),
+      userAgent: config.userAgent,
     });
     const sample = await model.completeJson({
       messages: [
         { role: "system", content: 'Reply with JSON only: {"ok":true}' },
         { role: "user", content: "ping" },
       ],
-      maxTokens: 20,
+      maxTokens: 300,
+      sessionId: `probe_${randomUUID()}`,
     });
     return jsonResponse(
       { ...base, ok: true, probe: true, sample: sample.slice(0, 120) },

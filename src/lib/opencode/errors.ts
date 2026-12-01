@@ -24,6 +24,7 @@ export type ErrorCode =
   | "assistant_unavailable"
   | "assistant_auth_failed"
   | "assistant_timeout"
+  | "insufficient_credits"
   | "session_busy"
   | "session_not_found"
   | "upstream_error"
@@ -47,6 +48,7 @@ const DEFAULT_STATUS: Record<ErrorCode, number> = {
   assistant_unavailable: 503,
   assistant_auth_failed: 502,
   assistant_timeout: 504,
+  insufficient_credits: 402,
   session_busy: 409,
   session_not_found: 404,
   upstream_error: 502,
@@ -71,6 +73,7 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   assistant_unavailable: "The travel assistant is not configured or is unreachable.",
   assistant_auth_failed: "The AI provider rejected the configured API key.",
   assistant_timeout: "The AI provider took too long to respond.",
+  insufficient_credits: "The AI account has no credits for this model.",
   session_busy: "The agent is still running. Stop it or wait for it to finish.",
   session_not_found: "Conversation not found.",
   upstream_error: "The OpenCode server returned an error.",

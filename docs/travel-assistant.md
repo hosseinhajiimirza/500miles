@@ -34,7 +34,8 @@ Next.js Route Handler
 - پروتکل: **OpenAI-compatible Chat Completions** با `stream: true` و `tools`.
 - آدرس پیش‌فرض: `https://opencode.ai/inference/openai/v1` (کلید Console).
 - برای کلید Go: `https://opencode.ai/inference/go/openai/v1`.
-- مدل با `TRAVEL_MODEL` تعیین می‌شود و **باید از tool calling پشتیبانی کند**؛ برای همین مدل‌های کدنویسی/چت قوی‌تر مثل `deepseek-v4.1-flash` یا `gpt-5.4-mini` انتخاب بهتری از مدل‌های خیلی کوچک‌اند.
+- **مهم برای Go:** این endpoint برای هر درخواست هدر `x-opencode-session` می‌خواهد؛ کلاینت به‌صورت خودکار شناسهٔ پایدار گفتگو (`conv_…`) را می‌فرستد. اگر با آدرس Console و کلید Go درخواست بدهی، پاسخ `402 Insufficient balance` است، چون Go فقط روی endpoint خودش حساب می‌شود.
+- مدل با `TRAVEL_MODEL` تعیین می‌شود و **باید از tool calling پشتیبانی کند**؛ برای همین مدل‌های کدنویسی/چت قوی‌تر مثل `deepseek-v4.1-flash` یا `gpt-5.4-mini` انتخاب بهتری از مدل‌های خیلی کوچک‌اند. (روی Go بررسی شد: `deepseek-v4.1-flash` هم tool call و هم استریم را پشتیبانی می‌کند.)
 - گارد موضوعی با `TRAVEL_GUARD_MODEL` (پیش‌فرض همان مدل) و `max_tokens` کم اجرا می‌شود.
 
 اگر مدل انتخابی tool calling را پشتیبانی نکند، دستیار همچنان جواب می‌دهد اما دادهٔ زنده نمی‌گیرد و طبق پرامپت باید صریح بگوید عدد/قیمت قابل تأیید نیست. برای تجربهٔ کامل، مدلی با tools انتخاب کنید.
@@ -250,6 +251,7 @@ fetch("/api/travel/health?probe=1").then((r) => r.json()).then(console.log);
 | وضعیت | معنی | چه چیزی را بررسی کنیم |
 | --- | --- | --- |
 | 401 / 403 | کلید رد شد | `OPENCODE_API_KEY` و نوع کلید (Console یا Go) |
+| 402 | اعتبار Console کافی نیست | اگر اشتراک Go داری `TRAVEL_INFERENCE_URL` را روی endpoint Go بگذار؛ وگرنه اعتبار Console را شارژ کن |
 | 404 | مدل یا مسیر API پیدا نشد | `TRAVEL_MODEL` بدون پیشوند provider، و `TRAVEL_INFERENCE_URL` |
 | 400 / 422 | درخواست رد شد | پشتیبانی tool calling توسط مدل، نام مدل، endpoint |
 | 429 | محدودیت نرخ | کمی بعد دوباره تلاش؛ سهمیهٔ ارائه‌دهنده |

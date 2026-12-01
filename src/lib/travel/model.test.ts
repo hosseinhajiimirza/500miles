@@ -120,6 +120,65 @@ describe("OpenAICompatibleModel", () => {
     );
   });
 
+  it("sends x-opencode-session only on Go endpoints", async () => {
+    const seen: Array<{ session?: string; userAgent?: string }> = [];
+    server = await startMockServer(async (request, response) => {
+      seen.push({
+        session: request.headers["x-opencode-session"] as string | undefined,
+        userAgent: request.headers["user-agent"] as string | undefined,
+      });
+      sse(response);
+      response.write('data: {"choices":[{"delta":{"content":"ok"}}]}\n\n');
+      response.end();
+    });
+
+    const goModel = new OpenAICompatibleModel({
+      baseUrl: `${server.url}/inference/go/openai/v1`,
+      apiKey: "sk-test",
+      model: "deepseek-v4.1-flash",
+      timeoutMs: 5_000,
+      userAgent: "500miles-test/1.0",
+    });
+    await goModel.stream({
+      messages: [{ role: "user", content: "hi" }],
+      tools: [],
+      sessionId: "conv_abc",
+    });
+
+    const consoleModel = new OpenAICompatibleModel({
+      baseUrl: `${server.url}/inference/openai/v1`,
+      apiKey: "sk-test",
+      model: "deepseek-v4.1-flash",
+      timeoutMs: 5_000,
+    });
+    await consoleModel.stream({
+      messages: [{ role: "user", content: "hi" }],
+      tools: [],
+      sessionId: "conv_abc",
+    });
+
+    expect(seen[0]?.session).toBe("conv_abc");
+    expect(seen[0]?.userAgent).toBe("500miles-test/1.0");
+    expect(seen[1]?.session).toBeUndefined();
+  });
+
+  it("explains an empty Console balance and points Go users at the Go endpoint", async () => {
+    server = await startMockServer((_request, response) =>
+      json(response, 402, {
+        error: { message: "Insufficient balance. This request is pay-as-you-go." },
+      }),
+    );
+
+    await expect(
+      makeModel(server!.url).stream({ messages: [], tools: [] }),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        isAppError(error) &&
+        error.code === "insufficient_credits" &&
+        /inference\/go/.test(error.message),
+    );
+  });
+
   it("explains rejected requests and logs redacted upstream details", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     server = await startMockServer((_request, response) =>
