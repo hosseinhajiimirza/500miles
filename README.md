@@ -63,6 +63,47 @@ npm run screenshots   # اسکرین‌شات خودکار (Chrome + puppeteer-c
 
 Node.js 20.9+ (توسعه با 24 انجام شده).
 
+## اجرا با داکر
+
+پیش‌نیاز: Docker 24+ با BuildKit و Compose v2 (Docker Desktop یا OrbStack).
+
+### نسخهٔ تولید
+
+```bash
+cp .env.example .env      # NEXT_PUBLIC_SITE_URL را روی دامنهٔ نهایی بگذارید
+docker compose build
+docker compose up -d      # http://localhost:3000
+docker compose ps         # وضعیت healthcheck
+```
+
+- ایمیج چندمرحله‌ای است و از خروجی `standalone` نکست استفاده می‌کند: بدون `npm`، بدون سورس و بدون `devDependencies` (حدود ۲۰۰ مگابایت).
+- کانتینر با کاربر غیرریشه (`nextjs`، uid 1001)، فایل‌سیستم فقط‌خواندنی، `cap_drop: ALL` و `no-new-privileges` اجرا می‌شود.
+- healthcheck روی `/` تعریف شده و از `fetch` داخلی Node استفاده می‌کند (بدون `curl`/`wget` در ایمیج).
+
+`NEXT_PUBLIC_SITE_URL` در **زمان build** داخل باندل کلاینت inline می‌شود؛ بعد از تغییرش باید دوباره بسازید:
+
+```bash
+docker compose build && docker compose up -d
+```
+
+پورت میزبان و تگ ایمیج قابل تنظیم‌اند: `APP_PORT=8080 IMAGE_TAG=1.0.0 docker compose up -d`.
+
+بدون compose:
+
+```bash
+docker build -t 500miles --build-arg NEXT_PUBLIC_SITE_URL=https://500miles.ir .
+docker run --rm -p 3000:3000 --init --read-only \
+  --tmpfs /tmp:size=32m --tmpfs /app/.next/cache:size=32m 500miles
+```
+
+### نسخهٔ توسعه
+
+```bash
+docker compose -f compose.dev.yaml up --build
+```
+
+سورس با bind mount وصل می‌شود و `node_modules` و `.next` در volumeهای نام‌دار می‌مانند تا با فایل‌های میزبان قاطی نشوند؛ HMR روی `:3000` کار می‌کند.
+
 ## ساختار
 
 ```
@@ -112,7 +153,7 @@ src/
 
 ## استقرار
 
-1. روی Vercel یا هر میزبان Node.js دیپلوی کنید.
+1. روی Vercel، هر میزبان Node.js، یا هر جای دیگری که Docker اجرا می‌شود دیپلوی کنید (`compose.yaml` برای همین حالت آماده است).
 2. `NEXT_PUBLIC_SITE_URL` را روی دامنهٔ نهایی بگذارید (برای sitemap و metadata).
 3. برای مخاطب داخل ایران، دامنه را پشت CDN ببرید؛ فونت‌ها و همهٔ تصویرسازی‌ها لوکال‌اند و درخواست خارجی لازم نیست.
 

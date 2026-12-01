@@ -1,0 +1,30 @@
+# Dependencies and build output are produced inside the image
+node_modules
+.next
+out
+build
+dist
+coverage
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Version control and editor tooling
+.git
+.gitignore
+.vercel
+.github
+.vscode
+.idea
+
+# Never send local secrets into the build context
+.env
+.env.*
+*.pem
+
+# Large / non-runtime assets
+500MilesVideos
+docs
+.DS_Store
+npm-debug.log*
+README.md
+LICENSE
