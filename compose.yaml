@@ -18,7 +18,33 @@ services:
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: 0.0.0.0
-    # The app is fully static at runtime: no writable filesystem is needed.
+      # Conversations + auth secret (the SQLite store). Keep this on a volume.
+      OPENCODE_DATA_DIR: /app/.data
+      # Travel assistant (main product): model key + live data sources.
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
+      TRAVEL_INFERENCE_URL: ${TRAVEL_INFERENCE_URL:-https://opencode.ai/inference/openai/v1}
+      TRAVEL_MODEL: ${TRAVEL_MODEL:-deepseek-v4.1-flash}
+      TRAVEL_GUARD_MODEL: ${TRAVEL_GUARD_MODEL:-}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      OPENCODE_RATE_LIMIT_PER_MINUTE: ${OPENCODE_RATE_LIMIT_PER_MINUTE:-20}
+      # Optional coding-agent mode (/api/opencode/*).
+      OPENCODE_URL: ${OPENCODE_URL:-http://host.docker.internal:4096}
+      OPENCODE_USERNAME: ${OPENCODE_USERNAME:-opencode}
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
+      OPENCODE_DIRECTORY: ${OPENCODE_DIRECTORY:-}
+      OPENCODE_ALLOWED_DIRECTORIES: ${OPENCODE_ALLOWED_DIRECTORIES:-}
+      OPENCODE_ACCESS_PASSWORD: ${OPENCODE_ACCESS_PASSWORD:-}
+      OPENCODE_ALLOW_ANONYMOUS: ${OPENCODE_ALLOW_ANONYMOUS:-false}
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - chat_data:/app/.data
+      # If the agent's workspace must pass validation inside this container,
+      # mount the same absolute path that the OpenCode server sees, e.g.:
+      #   - ${OPENCODE_DIRECTORY}:${OPENCODE_DIRECTORY}:ro
+    # The app is fully static at runtime: no writable filesystem is needed
+    # beyond the data volume above.
     read_only: true
     tmpfs:
       - /tmp:size=32m
@@ -32,3 +58,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  chat_data:

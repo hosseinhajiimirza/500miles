@@ -60,7 +60,9 @@ LABEL org.opencontainers.image.title="500 Miles" \
 
 # Run as an unprivileged user; the app never needs root at runtime.
 RUN addgroup -S -g 1001 nodejs \
-    && adduser -S -D -u 1001 -G nodejs nextjs
+    && adduser -S -D -u 1001 -G nodejs nextjs \
+    && mkdir -p /app/.data \
+    && chown -R nextjs:nodejs /app/.data
 
 # `standalone` ships its own server.js and the traced node_modules subset.
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public

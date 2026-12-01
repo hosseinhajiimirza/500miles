@@ -24,12 +24,30 @@ services:
       # Values already in the environment win over the bind-mounted .env file,
       # so local dev never picks up the production domain from .env.
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      # Travel assistant
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
+      TRAVEL_INFERENCE_URL: ${TRAVEL_INFERENCE_URL:-https://opencode.ai/inference/openai/v1}
+      TRAVEL_MODEL: ${TRAVEL_MODEL:-deepseek-v4.1-flash}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      # Optional coding-agent mode
+      OPENCODE_URL: ${OPENCODE_URL:-http://host.docker.internal:4096}
+      OPENCODE_USERNAME: ${OPENCODE_USERNAME:-opencode}
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
+      OPENCODE_DIRECTORY: ${OPENCODE_DIRECTORY:-${PWD}}
+      OPENCODE_ALLOW_ANONYMOUS: ${OPENCODE_ALLOW_ANONYMOUS:-true}
+      OPENCODE_DATA_DIR: /app/.data
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:-dev-only-secret-please-change}
       # Reliable file watching across bind mounts (Docker Desktop / VMs).
       WATCHPACK_POLLING: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - .:/app
       - node_modules:/app/node_modules
       - next_cache:/app/.next
+      # The workspace must exist at the same absolute path inside the container
+      # so the directory allow-list can validate it.
+      - ${OPENCODE_DIRECTORY:-${PWD}}:${OPENCODE_DIRECTORY:-${PWD}}:ro
 
 volumes:
   node_modules:

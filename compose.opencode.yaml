@@ -1,0 +1,66 @@
+# All-in-one stack for the OPTIONAL coding-agent mode (/api/opencode/*).
+#
+# The travel assistant does NOT need this file: it uses OPENCODE_API_KEY
+# directly in the web container. Use this overlay only if you want the classic
+# OpenCode agent (session/tool/abort API) running next to the site.
+#
+#   OPENCODE_API_KEY=sk-... \
+#   OPENCODE_PASSWORD=a-long-secret \
+#   OPENCODE_DIRECTORY="$PWD" \
+#   OPENCODE_MODEL=opencode/deepseek-v4.1-flash \
+#   docker compose -f compose.yaml -f compose.opencode.yaml up -d --build
+#
+# OPENCODE_PASSWORD is the OpenCode server password (Basic auth, username is
+# always `opencode`). It is NOT the API key. The API key is passed only to the
+# OpenCode container, never to the web app.
+
+services:
+  opencode:
+    image: ${OPENCODE_IMAGE:-ghcr.io/anomalyco/opencode:2.2.6}
+    command: ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:?set OPENCODE_PASSWORD (OpenCode server password)}
+      # Built-in OpenCode Console/Go provider credentials.
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY:?set OPENCODE_API_KEY (your OpenCode API key)}
+      # Optional: other providers can be wired the same way, e.g.
+      # ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      # Sessions, providers and config must survive restarts.
+      - opencode_data:/root/.local/share/opencode
+      - opencode_config:/root/.config/opencode
+      # The agent edits the project at the same absolute path the app validates.
+      - ${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}:${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}
+    working_dir: ${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    depends_on:
+      opencode:
+        condition: service_started
+    environment:
+      # Talk to the bundled server over the compose network.
+      OPENCODE_URL: http://opencode:4096
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:?set OPENCODE_PASSWORD (OpenCode server password)}
+      OPENCODE_DIRECTORY: ${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}
+      # Login password for the assistant itself. Without it production builds
+      # deliberately disable chatting.
+      OPENCODE_ACCESS_PASSWORD: ${OPENCODE_ACCESS_PASSWORD:?set OPENCODE_ACCESS_PASSWORD (assistant login)}
+      # Model used for new sessions. Use `opencode/<model>` with a Console key
+      # or `opencode-go/<model>` with a Go key. Any provider/model works, e.g.
+      # anthropic/claude-sonnet-4-5.
+      OPENCODE_MODEL: ${OPENCODE_MODEL:-}
+    volumes:
+      # Read-only copy of the workspace so the directory allow-list can
+      # canonicalize the path inside the web container too.
+      - ${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}:${OPENCODE_DIRECTORY:?set OPENCODE_DIRECTORY to your project path}:ro
+
+volumes:
+  opencode_data:
+  opencode_config:
